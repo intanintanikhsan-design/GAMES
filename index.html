@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jejak Kiko: Pos Petak Blok</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #f4f7fb;
+      color: #1e293b;
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 26px; color: #0f172a; margin-bottom: 8px; }
+    .sub { color: #475569; margin-bottom: 20px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 20px 0;
+    }
+    .card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+    .card h2 { font-size: 16px; margin-bottom: 6px; color: #0f172a; }
+    .card p { font-size: 14px; color: #475569; }
+    .sim {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    button {
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #0369a1; }
+    .pos-info { margin-top: 12px; font-size: 14px; font-weight: 600; color: #0c4a6e; }
+    footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">Matematika Kelas VI • Literasi Spasial</span>
+    <h1>Jejak Kiko: Pos Petak Blok</h1>
+    <p class="sub">Media pembelajaran eksplorasi susunan kubus &amp; balok, sudut pandang, serta posisi dan jarak pada bidang berpetak — SDN Sumur Batu 06.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Pos 1: Kenali Blok</h2>
+        <p>Mengamati susunan kubus dan balok termasuk bagian yang tidak terlihat dari satu arah pandang.</p>
+      </div>
+      <div class="card">
+        <h2>Pos 2: Arah Pandang</h2>
+        <p>Membandingkan tampilan bangun ruang dari arah depan, atas, dan samping.</p>
+      </div>
+      <div class="card">
+        <h2>Pos 3: Petak &amp; Jarak</h2>
+        <p>Menentukan posisi titik, arah gerak mendatar/tegak, dan jarak langkah pada bidang berpetak.</p>
+      </div>
+    </div>
+
+    <div class="sim">
+      <strong>Mini Simulasi Lintasan Kiko (Petak 5×5)</strong>
+      <p style="font-size:14px; color:#334155; margin-top:4px;">Bantu Kiko melangkah dari titik awal (1, 1) menuju Pos Target (4, 3).</p>
+      <div class="controls">
+        <button onclick="geser(1, 0)">Kanan (+1)</button>
+        <button onclick="geser(-1, 0)">Kiri (-1)</button>
+        <button onclick="geser(0, 1)">Atas (+1)</button>
+        <button onclick="geser(0, -1)">Bawah (-1)</button>
+        <button onclick="resetPos()" style="background:#475569;">Ulang</button>
+      </div>
+      <div class="pos-info" id="statusPos">Posisi Kiko: (1, 1) • Target: (4, 3)</div>
+    </div>
+
+    <footer>
+      Dikembangkan oleh Intan, S.Pd. • SDN Sumur Batu 06
+    </footer>
+  </div>
+
+  <script>
+    let x = 1, y = 1;
+    const tx = 4, ty = 3;
+    function render() {
+      const el = document.getElementById('statusPos');
+      const sampai = (x === tx && y === ty) ? ' — Berhasil tiba di Pos Target!' : '';
+      el.textContent = `Posisi Kiko: (${x}, ${y}) • Target: (${tx}, ${ty})${sampai}`;
+    }
+    function geser(dx, dy) {
+      x = Math.min(5, Math.max(1, x + dx));
+      y = Math.min(5, Math.max(1, y + dy));
+      render();
+    }
+    function resetPos() {
+      x = 1; y = 1;
+      render();
+    }
+  </script>
+</body>
+</html>
