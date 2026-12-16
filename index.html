@@ -1,137 +1,1922 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Jejak Kiko: Pos Petak Blok</title>
+  <meta
+    name="description"
+    content="Game petualangan platformer 2D edukasi matematika kelas 6 SD untuk menguasai kubus, kubus satuan, dan visualisasi spasial."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'system-ui', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          borderWidth: {
+            3: '3px',
+          },
+        },
+      },
+    };
+  </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: #f4f7fb;
-      color: #1e293b;
-      line-height: 1.6;
-      padding: 24px 16px;
+    html, body, #root {
+      height: 100%;
+      font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+      overscroll-behavior: none;
     }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    h1, h2, h3, .font-display {
+      font-family: "Outfit", system-ui, sans-serif;
     }
-    .badge {
-      display: inline-block;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-weight: 600;
-      font-size: 13px;
-      padding: 4px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
     }
-    h1 { font-size: 26px; color: #0f172a; margin-bottom: 8px; }
-    .sub { color: #475569; margin-bottom: 20px; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 20px 0;
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
     }
-    .card {
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 16px;
-      background: #f8fafc;
+    .animate-float-slow {
+      animation: floatSlow 3s ease-in-out infinite;
     }
-    .card h2 { font-size: 16px; margin-bottom: 6px; color: #0f172a; }
-    .card p { font-size: 14px; color: #475569; }
-    .sim {
-      margin-top: 20px;
-      padding: 18px;
-      border-radius: 12px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+    .animate-pop-in {
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    button {
-      border: none;
-      background: #0284c7;
-      color: #fff;
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
+    .btn-comic {
+      border: 3px solid #0f172a;
+      box-shadow: 0 4px 0 #0f172a;
+      transition: transform 0.1s, background-color 0.15s;
     }
-    button:hover { background: #0369a1; }
-    .pos-info { margin-top: 12px; font-size: 14px; font-weight: 600; color: #0c4a6e; }
-    footer {
-      margin-top: 24px;
-      padding-top: 16px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 13px;
-      color: #64748b;
+    .btn-comic:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #0f172a;
+    }
+    .card-comic {
+      border: 4px solid #0f172a;
+      box-shadow: 0 8px 0 #0f172a;
+    }
+    .world-card {
+      border: 3px solid #0f172a;
+      box-shadow: 0 5px 0 #0f172a;
+      transition: transform 0.15s;
+    }
+    .world-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+    }
+    .touch-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <span class="badge">Matematika Kelas VI • Literasi Spasial</span>
-    <h1>Jejak Kiko: Pos Petak Blok</h1>
-    <p class="sub">Media pembelajaran eksplorasi susunan kubus &amp; balok, sudut pandang, serta posisi dan jarak pada bidang berpetak — SDN Sumur Batu 06.</p>
+<body class="bg-slate-950 text-slate-900 antialiased selection:bg-amber-300 selection:text-slate-950">
+  <div id="root"></div>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Pos 1: Kenali Blok</h2>
-        <p>Mengamati susunan kubus dan balok termasuk bagian yang tidak terlihat dari satu arah pandang.</p>
+  <!-- MODAL PROFIL PENGEMBANG -->
+  <div id="devModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md bg-white rounded-3xl card-comic overflow-hidden animate-pop-in">
+      <div class="bg-sky-600 text-white px-5 py-4 flex items-center justify-between gap-3 border-b-4 border-slate-900">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 border-2 border-slate-900 flex items-center justify-center font-display font-extrabold">
+            🎓
+          </div>
+          <h2 class="font-display font-extrabold text-lg">Profil Pengembang</h2>
+        </div>
+        <button type="button" onclick="toggleModal('devModal', false)" class="w-8 h-8 rounded-lg bg-sky-700 hover:bg-sky-800 border-2 border-slate-900 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
       </div>
-      <div class="card">
-        <h2>Pos 2: Arah Pandang</h2>
-        <p>Membandingkan tampilan bangun ruang dari arah depan, atas, dan samping.</p>
-      </div>
-      <div class="card">
-        <h2>Pos 3: Petak &amp; Jarak</h2>
-        <p>Menentukan posisi titik, arah gerak mendatar/tegak, dan jarak langkah pada bidang berpetak.</p>
+      <div class="p-6 space-y-4">
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-5 text-center space-y-2.5">
+          <img
+            src="https://lh3.googleusercontent.com/d/133oPtHBvnpHXfbjGl3uVkiQWanYz2eai"
+            onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22><rect width=%22120%22 height=%22120%22 rx=%2260%22 fill=%22%230284c7%22/><circle cx=%2260%22 cy=%2245%22 r=%2222%22 fill=%22%23fde68a%22/><path d=%22M24 108c4-24 22-34 36-34s32 10 36 34%22 fill=%22%23f59e0b%22/></svg>';"
+            alt="Intan, S.Pd"
+            class="w-28 h-28 rounded-full object-cover mx-auto border-4 border-white shadow-md bg-white"
+          />
+          <div class="space-y-1">
+            <div class="font-display font-extrabold text-2xl text-slate-950">Intan, S.Pd</div>
+            <div class="font-display font-bold text-base text-sky-800">Guru Kelas 6</div>
+            <div class="text-sm font-extrabold text-emerald-700">SDN Sumur Batu 06</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleModal('devModal', false)" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-sm btn-comic cursor-pointer">
+          Tutup
+        </button>
       </div>
     </div>
+  </div>
 
-    <div class="sim">
-      <strong>Mini Simulasi Lintasan Kiko (Petak 5×5)</strong>
-      <p style="font-size:14px; color:#334155; margin-top:4px;">Bantu Kiko melangkah dari titik awal (1, 1) menuju Pos Target (4, 3).</p>
-      <div class="controls">
-        <button onclick="geser(1, 0)">Kanan (+1)</button>
-        <button onclick="geser(-1, 0)">Kiri (-1)</button>
-        <button onclick="geser(0, 1)">Atas (+1)</button>
-        <button onclick="geser(0, -1)">Bawah (-1)</button>
-        <button onclick="resetPos()" style="background:#475569;">Ulang</button>
+  <!-- MODAL TUJUAN PEMBELAJARAN -->
+  <div id="goalsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg bg-white rounded-3xl card-comic overflow-hidden animate-pop-in">
+      <div class="bg-emerald-600 text-white px-5 py-4 flex items-center justify-between gap-3 border-b-4 border-slate-900">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 border-2 border-slate-900 flex items-center justify-center font-display font-extrabold">
+            📘
+          </div>
+          <h2 class="font-display font-extrabold text-lg">Tujuan Pembelajaran</h2>
+        </div>
+        <button type="button" onclick="toggleModal('goalsModal', false)" class="w-8 h-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 border-2 border-slate-900 flex items-center justify-center font-bold cursor-pointer">
+          ✕
+        </button>
       </div>
-      <div class="pos-info" id="statusPos">Posisi Kiko: (1, 1) • Target: (4, 3)</div>
+      <div class="p-6 space-y-4">
+        <p class="font-display font-bold text-sm sm:text-base text-slate-900">
+          Setelah mempelajari Bab 3 ini, diharapkan peserta didik dapat:
+        </p>
+        <ul class="space-y-3 text-sm text-slate-700">
+          <li class="flex items-start gap-2.5 bg-emerald-50 border-2 border-emerald-200 rounded-xl p-3">
+            <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span class="leading-relaxed font-medium">Menentukan hasil mengonstruksi dan mengurai kubus, balok, dan gabungannya.</span>
+          </li>
+          <li class="flex items-start gap-2.5 bg-sky-50 border-2 border-sky-200 rounded-xl p-3">
+            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white font-display font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span class="leading-relaxed font-medium">Mengonstruksi bangun ruang berdasarkan representasi dua dimensi objek tersebut serta sebaliknya.</span>
+          </li>
+          <li class="flex items-start gap-2.5 bg-amber-50 border-2 border-amber-200 rounded-xl p-3">
+            <span class="w-6 h-6 rounded-lg bg-amber-500 text-slate-950 font-display font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span class="leading-relaxed font-medium">Menggunakan sistem berpetak untuk menyatakan lokasi serta mendeskripsikan jalur dan menentukan jarak horizontal dan vertikal antara dua lokasi pada sistem berpetak.</span>
+          </li>
+        </ul>
+        <button type="button" onclick="toggleModal('goalsModal', false)" class="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-sm btn-comic cursor-pointer">
+          Tutup
+        </button>
+      </div>
     </div>
+  </div>
 
-    <footer>
-      Dikembangkan oleh Intan, S.Pd. • SDN Sumur Batu 06
-    </footer>
+  <!-- MODAL PIN GURU -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm bg-white rounded-3xl card-comic overflow-hidden animate-pop-in">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b-4 border-slate-950">
+        <h2 class="font-display font-extrabold text-lg" id="pinModalTitle">Akses Mode Guru</h2>
+        <button type="button" onclick="toggleModal('pinModal', false)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs sm:text-sm text-slate-600 font-medium" id="pinModalDesc">Masukkan PIN Guru (default: 1234) untuk membuka fitur rekap nilai & pengaturan.</p>
+        <input type="password" id="pinInput" maxlength="10" placeholder="Masukkan PIN..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-sky-500 outline-none font-mono text-base font-bold text-center tracking-widest" />
+        <p id="pinError" class="hidden text-xs font-bold text-rose-600 text-center"></p>
+        <button type="button" onclick="submitTeacherPin()" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-sm btn-comic cursor-pointer">
+          Konfirmasi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL REKAP GOOGLE SHEETS / CSV -->
+  <div id="sheetsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div class="w-full max-w-lg bg-white rounded-3xl card-comic overflow-hidden animate-pop-in">
+      <div class="bg-emerald-600 text-white px-5 py-4 flex items-center justify-between border-b-4 border-slate-900">
+        <h2 class="font-display font-extrabold text-lg">Rekap Skor & Google Sheets</h2>
+        <button type="button" onclick="toggleModal('sheetsModal', false)" class="w-8 h-8 rounded-lg bg-emerald-700 hover:bg-emerald-800 border-2 border-slate-900 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-sm">
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5 space-y-1 text-xs" id="sheetsSummaryBox"></div>
+        <div>
+          <label class="block text-xs font-extrabold text-slate-700 mb-1">URL Web App Google Apps Script (Opsional)</label>
+          <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-emerald-500 outline-none text-xs font-mono" />
+          <p class="text-[11px] text-slate-500 mt-1">Tempel tautan Web App Google Sheets jika ingin mengirim nilai langsung secara daring, atau unduh CSV di bawah ini.</p>
+        </div>
+        <div id="sheetsStatusMsg" class="hidden text-xs font-bold px-3 py-2 rounded-xl"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" onclick="sendScoreToGoogleSheet()" class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-extrabold text-xs sm:text-sm btn-comic cursor-pointer">
+            Kirim ke Google Sheets
+          </button>
+          <button type="button" onclick="downloadScoreCSV()" class="py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-white font-display font-extrabold text-xs sm:text-sm btn-comic cursor-pointer">
+            Unduh Rekap CSV
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TANTANGAN SOAL -->
+  <div id="challengeModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="w-full max-w-2xl bg-white rounded-3xl card-comic overflow-hidden animate-pop-in my-auto">
+      <div class="bg-amber-400 text-slate-950 px-5 py-3.5 flex items-center justify-between gap-3 border-b-4 border-slate-900">
+        <div>
+          <div id="chTopic" class="text-xs font-extrabold uppercase tracking-wide text-amber-950"></div>
+          <h2 id="chTitle" class="font-display font-extrabold text-lg sm:text-xl">Tantangan Spasial</h2>
+        </div>
+        <div id="chTimerBadge" class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-amber-300 font-mono font-bold text-sm border-2 border-slate-950">
+          ⏱️ <span id="chTimerVal">30</span>d
+        </div>
+      </div>
+      <div class="p-4 sm:p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <p id="chQuestionText" class="text-sm sm:text-base font-bold text-slate-900 leading-relaxed"></p>
+        <div id="chVisualBox" class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex flex-col items-center justify-center"></div>
+        <div id="chOptionsBox" class="space-y-2.5"></div>
+        <div id="chFeedbackBox" class="hidden rounded-2xl p-3.5 border-2 text-sm space-y-2"></div>
+        <div id="chActionRow" class="flex justify-end gap-2 pt-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL NYAWA HABIS / SELESAI LEVEL / KEMENANGAN AKHIR -->
+  <div id="endModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" role="dialog" aria-modal="true">
+    <div id="endModalCard" class="w-full max-w-md bg-white rounded-3xl card-comic p-6 sm:p-7 text-center animate-pop-in space-y-4"></div>
   </div>
 
   <script>
-    let x = 1, y = 1;
-    const tx = 4, ty = 3;
-    function render() {
-      const el = document.getElementById('statusPos');
-      const sampai = (x === tx && y === ty) ? ' — Berhasil tiba di Pos Target!' : '';
-      el.textContent = `Posisi Kiko: (${x}, ${y}) • Target: (${tx}, ${ty})${sampai}`;
+    // =========================================================================
+    // 1. EFEK SUARA SEDERHANA (WEB AUDIO API)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let muted = false;
+      function ensureCtx() {
+        if (muted) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+      function tone(freq, dur = 0.12, type = 'sine', vol = 0.12, delay = 0) {
+        const c = ensureCtx();
+        if (!c) return;
+        const start = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(vol, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(start);
+        osc.stop(start + dur);
+      }
+      return {
+        setMuted(m) { muted = m; },
+        isMuted() { return muted; },
+        jump() { tone(360, 0.11, 'square', 0.07); tone(540, 0.12, 'square', 0.07, 0.05); },
+        coin() { tone(880, 0.08, 'sine', 0.11); tone(1320, 0.14, 'sine', 0.11, 0.06); },
+        hurt() { tone(220, 0.14, 'sawtooth', 0.1); tone(140, 0.2, 'sawtooth', 0.1, 0.1); },
+        correct() { tone(523.25, 0.1, 'triangle', 0.13); tone(659.25, 0.1, 'triangle', 0.13, 0.09); tone(783.99, 0.22, 'triangle', 0.14, 0.18); },
+        wrong() { tone(310, 0.14, 'sawtooth', 0.09); tone(233, 0.2, 'sawtooth', 0.09, 0.12); },
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => tone(f, 0.16, 'triangle', 0.13, idx * 0.11));
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. BANK SOAL ASLI BAB 3 (15 SOAL: LEVEL 1, LEVEL 2, LEVEL 3)
+    // =========================================================================
+    const C_BLUE = '#38BDF8';
+    const C_GREEN = '#34D399';
+    const C_AMBER = '#FBBF24';
+    const C_CORAL = '#FB7185';
+    const C_PURPLE = '#A78BFA';
+
+    function stackCol(x, z, height, colorByLayer = true) {
+      const colors = [C_BLUE, C_GREEN, C_AMBER, C_CORAL];
+      const res = [];
+      for (let y = 0; y < height; y++) {
+        res.push({ x, y, z, color: colorByLayer ? colors[y % colors.length] : C_PURPLE });
+      }
+      return res;
     }
-    function geser(dx, dy) {
-      x = Math.min(5, Math.max(1, x + dx));
-      y = Math.min(5, Math.max(1, y + dy));
-      render();
+
+    const L1_PDF_Q2_VOXELS = [
+      { x: 0, y: 0, z: 0, color: '#64748B' }, { x: 1, y: 0, z: 0, color: '#14B8A6' }, { x: 2, y: 0, z: 0, color: '#22C55E' }, { x: 3, y: 0, z: 0, color: '#10B981' },
+      { x: 0, y: 0, z: 1, color: '#F59E0B' }, { x: 1, y: 0, z: 1, color: '#38BDF8' }, { x: 2, y: 0, z: 1, color: '#06B6D4' }, { x: 3, y: 0, z: 1, color: '#8B5CF6' },
+      { x: 0, y: 0, z: 2, color: '#84CC16' }, { x: 1, y: 0, z: 2, color: '#EC4899' }, { x: 2, y: 0, z: 2, color: '#38BDF8' }, { x: 3, y: 0, z: 2, color: '#F472B6' },
+      { x: 0, y: 0, z: 3, color: '#EF4444' }, { x: 1, y: 0, z: 3, color: '#F97316' }, { x: 2, y: 0, z: 3, color: '#FACC15' }, { x: 3, y: 0, z: 3, color: '#38BDF8' },
+      { x: 0, y: 1, z: 0, color: '#F59E0B' }, { x: 1, y: 1, z: 0, color: '#10B981' },
+      { x: 0, y: 1, z: 1, color: '#FBBF24' }, { x: 1, y: 1, z: 1, color: '#60A5FA' }, { x: 2, y: 1, z: 1, color: '#A78BFA' },
+      { x: 0, y: 2, z: 0, color: '#B45309' },
+    ];
+
+    const L1_PDF_Q4_VOXELS = [
+      { x: 0, y: 0, z: 0, color: '#94A3B8' }, { x: 1, y: 0, z: 0, color: '#94A3B8' },
+      { x: 0, y: 0, z: 1, color: '#FBBF24' }, { x: 1, y: 0, z: 1, color: '#34D399' }, { x: 2, y: 0, z: 1, color: '#60A5FA' },
+      { x: 0, y: 0, z: 2, color: '#FB7185' }, { x: 1, y: 0, z: 2, color: '#34D399' },
+      { x: 0, y: 1, z: 0, color: '#FBBF24' }, { x: 1, y: 1, z: 0, color: '#FBBF24' }, { x: 0, y: 1, z: 1, color: '#FBBF24' },
+      { x: 0, y: 2, z: 0, color: '#FB7185' },
+    ];
+
+    const L2_Q1_VOXELS = [...stackCol(0, 0, 3), ...stackCol(1, 0, 2), ...stackCol(1, 1, 1), ...stackCol(2, 0, 1)];
+    const L2_Q2_VOXELS = [...stackCol(0, 0, 2), ...stackCol(1, 0, 3), ...stackCol(1, 1, 1), ...stackCol(0, 2, 2)];
+    const L2_Q3_VOXELS = [...stackCol(0, 0, 2), ...stackCol(1, 0, 1), ...stackCol(2, 0, 1), ...stackCol(0, 1, 1), ...stackCol(0, 2, 1), ...stackCol(1, 2, 1)];
+    const L2_Q4_SOL_VOXELS = [...stackCol(0, 0, 3), ...stackCol(1, 0, 1)];
+
+    const QUESTIONS_MAP = {
+      1: [
+        {
+          id: 'L1-Q1',
+          topic: 'Mengonstruksi Kubus dari Jaring-jaring',
+          format: 'single',
+          text: 'Jika jaring-jaring di atas dilipat menjadi sebuah kubus dengan persegi bernomor 3 sebagai sisi alas (bawah), pasangan nomor yang menjadi sisi tutup (atas) dan sisi yang berhadapan dengan nomor 1 berturut-turut adalah . . .',
+          visual: { type: 'numbered_net', caption: 'Perhatikan posisi angka 3 sebagai alas saat jaring-jaring dilipat.' },
+          options: [
+            { label: '6 dan 5', correct: true },
+            { label: '6 dan 4', correct: false },
+            { label: '5 dan 6', correct: false },
+            { label: '5 dan 2', correct: false },
+          ],
+          explanation: 'Jika sisi nomor 3 menjadi alas, sisi nomor 6 melipat ke atas menjadi tutup (berhadapan dengan 3), sedangkan sisi nomor 1 berhadapan dengan sisi nomor 5.'
+        },
+        {
+          id: 'L1-Q2',
+          topic: 'Mengonstruksi Susunan Kubus Satuan Bertingkat',
+          format: 'single',
+          text: 'Aldi menggunakan beberapa kardus berbentuk kubus yang sama besar untuk membuat bangun bertingkat seperti gambar di samping tanpa ada rongga kosong di bagian bawahnya. Banyak kardus yang diperlukan Aldi untuk menyusun bangun tersebut seluruhnya adalah . . .',
+          visual: { type: 'voxel_stack', voxels: L1_PDF_Q2_VOXELS, caption: 'Amati tiap lapisan dari paling bawah (4 × 4) hingga puncak tanpa rongga kosong.' },
+          options: [
+            { label: '20', correct: false },
+            { label: '22', correct: true },
+            { label: '23', correct: false },
+            { label: '25', correct: false },
+          ],
+          explanation: 'Lapisan paling bawah 4 × 4 (16 kubus), lapisan tengah 5 kubus (4 terlihat + 1 di sudut belakang penopang puncak), dan puncak 1 kubus → 16 + 5 + 1 = 22 kubus.'
+        },
+        {
+          id: 'L1-Q3',
+          topic: 'Mengonstruksi Balok dari Jaring-jaring',
+          format: 'single',
+          text: 'Jika sisi berwarna merah dijadikan sebagai alas (bawah) saat jaring-jaring dilipat menjadi balok, maka sisi yang menjadi tutup (atas) dan sisi yang berhadapan dengan sisi hijau berturut-turut adalah . . .',
+          visual: { type: 'colored_cuboid_net', caption: 'Bayangkan sisi Merah tetap di bawah lalu sisi lainnya dilipat ke atas.' },
+          options: [
+            { label: 'Sisi ungu dan sisi biru', correct: false },
+            { label: 'Sisi kuning dan sisi ungu', correct: false },
+            { label: 'Sisi biru dan sisi oranye', correct: false },
+            { label: 'Sisi ungu dan sisi kuning', correct: true },
+          ],
+          explanation: 'Jika sisi merah menjadi alas, sisi ungu menutup bagian atas (berhadapan dengan merah), sedangkan sisi hijau di kiri berhadapan dengan sisi kuning di kanan.'
+        },
+        {
+          id: 'L1-Q4',
+          topic: 'Mengonstruksi dan Mengurai Lapisan Kubus (Benar / Salah)',
+          format: 'tf',
+          text: 'Perhatikan susunan kubus satuan di atas petak persegi 3 × 3 berikut! Tentukan Benar atau Salah untuk setiap pernyataan berikut!',
+          visual: { type: 'voxel_stack', voxels: L1_PDF_Q4_VOXELS, baseGridSize: 3, caption: 'Amati jumlah tingkat ketinggian, tampak atas pada petak 3 × 3, dan lapisan paling bawah.' },
+          statements: [
+            { text: 'Susunan kubus tersebut terdiri atas 3 tingkat ketinggian dari bawah ke atas.', isTrue: true },
+            { text: 'Jika dilihat tepat dari arah atas, bayangan susunan kubus membentuk persegi penuh berukuran 3 × 3 petak.', isTrue: false },
+            { text: 'Jika susunan kubus diurai per lapisan dari bawah ke atas, lapisan paling bawah terdiri atas 7 kubus satuan.', isTrue: true },
+          ],
+          explanation: '3 tingkat ketinggian (Benar). Tampak atas tidak penuh 3 × 3 karena ada petak kosong di kanan depan (Salah). Lapisan dasar terdiri atas 7 kubus satuan (Benar).'
+        },
+        {
+          id: 'L1-Q5',
+          topic: 'Mengonstruksi Bangun Ruang dari Empat Kubus Satuan',
+          format: 'multi',
+          text: 'Adit ingin menyusun seluruh keempat kubus satuan tersebut menjadi satu bangun gabungan yang semua sisinya saling berimpit penuh. Pilihlah pernyataan-pernyataan yang benar (jawaban lebih dari satu)!',
+          visual: { type: 'separate_cubes', count: 4, caption: 'Empat mainan berbentuk kubus satuan milik Adit.' },
+          options: [
+            { label: 'Adit dapat menyusun keempat kubus menjadi satu baris memanjang sehingga membentuk sebuah balok.', correct: true },
+            { label: 'Adit dapat menyusun keempat kubus membentuk susunan persegi 2 × 2 mendatar sehingga membentuk sebuah balok pipih.', correct: true },
+            { label: 'Adit dapat menyusun keempat kubus menjadi sebuah kubus besar yang utuh dan padat tanpa rongga.', correct: false },
+          ],
+          explanation: '4 kubus dapat disusun menjadi balok memanjang (4×1×1) atau balok pipih (2×2×1), tetapi tidak cukup membentuk kubus besar padat (minimal 8 kubus).'
+        }
+      ],
+      2: [
+        {
+          id: 'L2-Q1',
+          topic: 'Representasi 2D: Tampak Depan',
+          format: 'single',
+          text: 'Jika diamati dari arah panah DEPAN (merah), representasi 2D manakah yang menunjukkan TAMPAK DEPAN bangunan ini?',
+          visual: { type: 'voxel_stack', voxels: L2_Q1_VOXELS, showFrontArrow: true, caption: 'Berdiri lurus di ujung panah DEPAN (kiri ke kanan).' },
+          options: [
+            { label: 'Tinggi dari kiri ke kanan: 3, 2, lalu 1', correct: true },
+            { label: 'Tinggi dari kiri ke kanan: 1, 2, lalu 3', correct: false },
+            { label: 'Tinggi dari kiri ke kanan: 2, 3, lalu 2', correct: false },
+            { label: 'Tinggi dari kiri ke kanan: 3, 1, lalu 2', correct: false },
+          ],
+          explanation: 'Dari arah DEPAN: kolom kiri bertinggi 3, kolom tengah 2, dan kolom kanan 1.'
+        },
+        {
+          id: 'L2-Q2',
+          topic: 'Representasi 2D: Tampak Samping',
+          format: 'single',
+          text: 'Amati arah panah SAMPING (biru). Representasi 2D manakah yang menunjukkan TAMPAK SAMPING bangunan ini?',
+          visual: { type: 'voxel_stack', voxels: L2_Q2_VOXELS, showSideArrow: true, caption: 'Amati susunan ketinggian dari sisi depan ke belakang.' },
+          options: [
+            { label: 'Tinggi berurutan: 2, 1, lalu 3', correct: true },
+            { label: 'Tinggi berurutan: 3, 1, lalu 2', correct: false },
+            { label: 'Tinggi berurutan: 1, 2, lalu 3', correct: false },
+            { label: 'Tinggi berurutan: 2, 3, lalu 1', correct: false },
+          ],
+          explanation: 'Dari arah SAMPING: baris depan tingginya 2, baris tengah 1, dan baris belakang paling tinggi yaitu 3.'
+        },
+        {
+          id: 'L2-Q3',
+          topic: 'Representasi 2D: Tampak Atas',
+          format: 'single',
+          text: 'Jika dilihat lurus dari ATAS (sisi DEPAN berada di bagian bawah gambar), manakah TAMPAK ATAS yang benar?',
+          visual: { type: 'voxel_stack', voxels: L2_Q3_VOXELS, showTopArrow: true, showFrontArrow: true, caption: 'Perhatikan sisi yang terbuka ke arah kanan.' },
+          options: [
+            { label: 'Membentuk huruf C menghadap ke kanan', correct: true },
+            { label: 'Membentuk huruf C menghadap ke kiri', correct: false },
+            { label: 'Membentuk huruf L siku-siku', correct: false },
+            { label: 'Membentuk persegi penuh 3 × 3', correct: false },
+          ],
+          explanation: 'Dari atas terlihat baris belakang 3 petak, baris tengah 1 petak kiri, dan baris depan 2 petak kiri-tengah membentuk huruf C menghadap kanan.'
+        },
+        {
+          id: 'L2-Q4',
+          topic: 'Konstruksi Bangun Ruang dari Tampilan 2D',
+          format: 'single',
+          text: 'Raka ingin menyusun kubus-kubus satuan yang identik menjadi sebuah bangun ruang yang sesuai dengan ketiga tampilan dua dimensi tersebut (Tampak Depan: kiri 3, kanan 1; Tampak Samping: tinggi 2; Tampak Atas: alas 2 × 1) tanpa rongga kosong. Banyak kubus satuan yang diperlukan adalah . . .',
+          visual: { type: 'three_views_summary', caption: 'Tampak Depan (3 dan 1) • Tampak Samping (tinggi 2) • Tampak Atas (2 × 1)' },
+          options: [
+            { label: '3 kubus satuan', correct: false },
+            { label: '4 kubus satuan', correct: true },
+            { label: '5 kubus satuan', correct: false },
+            { label: '6 kubus satuan', correct: false },
+          ],
+          explanation: 'Alas berukuran 2 × 1 dengan tinggi kolom kiri 3 kubus dan kanan 1 kubus → 3 + 1 = 4 kubus satuan.',
+          expVisual: { type: 'voxel_stack', voxels: L2_Q4_SOL_VOXELS, caption: 'Susunan 4 kubus satuan (3 di kiri + 1 di kanan).' }
+        },
+        {
+          id: 'L2-Q5',
+          topic: 'Jaring-Jaring Kubus Bersimbol (Benar / Salah)',
+          format: 'tf',
+          text: 'Perhatikan jaring-jaring salib dengan simbol Bintang (☆) di tengah, Lingkaran (○) di atas, Belah Ketupat (◇) di bawah tengah, Hati (♡) di paling bawah, Segitiga (△) di kiri, dan Persegi (□) di kanan. Jika Bintang (☆) sebagai alas, tentukan Benar atau Salah!',
+          visual: { type: 'symbol_net', caption: '☆ = alas (bawah) • ♡ = ujung bawah jaring-jaring' },
+          statements: [
+            { text: 'Sisi yang menjadi tutup (atas) kubus hasil konstruksi adalah sisi bersimbol Hati (♡).', isTrue: true },
+            { text: 'Sisi bersimbol Segitiga (△) akan saling berhadapan dengan sisi bersimbol Lingkaran (○).', isTrue: false },
+            { text: 'Sisi bersimbol Lingkaran (○) dan Belah Ketupat (◇) menjadi sisi tegak yang saling berhadapan.', isTrue: true },
+          ],
+          explanation: 'Bintang (☆) sebagai alas berhadapan dengan Hati (♡) sebagai tutup (Benar). Segitiga (△) berhadapan dengan Persegi (□) (Salah). Lingkaran (○) dan Belah Ketupat (◇) saling berhadapan (Benar).'
+        }
+      ],
+      3: [
+        {
+          id: 'L3-Q1',
+          topic: 'Menyatakan Lokasi pada Sistem Berpetak',
+          format: 'single',
+          text: 'Amati peta sistem berpetak di samping. Di koordinat petak manakah lokasi KUNCI Istana berada?',
+          visual: { type: 'grid_map', cols: 6, rows: 5, markers: [{ col: 1, row: 0, label: 'Kiko', color: '#2563EB' }, { col: 3, row: 3, label: 'Kunci', color: '#F59E0B' }, { col: 5, row: 1, label: 'Gerbang', color: '#10B981' }], caption: 'Baca huruf kolom (bawah) dulu, lalu angka baris (kiri).' },
+          options: [
+            { label: 'Petak (D, 4)', correct: true },
+            { label: 'Petak (4, D)', correct: false },
+            { label: 'Petak (C, 4)', correct: false },
+            { label: 'Petak (D, 3)', correct: false },
+          ],
+          explanation: 'Kunci berada di kolom D dan baris 4, sehingga lokasinya di petak (D, 4).'
+        },
+        {
+          id: 'L3-Q2',
+          topic: 'Jarak Horizontal & Vertikal',
+          format: 'single',
+          text: 'Kiko di petak (A, 1) ingin menuju Menara di petak (E, 4). Berapa jarak horizontal dan vertikal yang harus ditempuh Kiko?',
+          visual: { type: 'grid_map', cols: 6, rows: 5, markers: [{ col: 0, row: 0, label: 'Kiko', color: '#2563EB' }, { col: 4, row: 3, label: 'Menara', color: '#E11D48' }], caption: 'Hitung langkah mendatar (A ke E) dan tegak (1 ke 4).' },
+          options: [
+            { label: '4 petak ke kanan dan 3 petak ke atas', correct: true },
+            { label: '3 petak ke kanan dan 4 petak ke atas', correct: false },
+            { label: '5 petak ke kanan dan 4 petak ke atas', correct: false },
+            { label: '4 petak ke kiri dan 3 petak ke bawah', correct: false },
+          ],
+          explanation: 'Horizontal dari A ke E = 4 petak ke kanan; vertikal dari 1 ke 4 = 3 petak ke atas.',
+          expVisual: { type: 'grid_map', cols: 6, rows: 5, markers: [{ col: 0, row: 0, label: 'Kiko', color: '#2563EB' }, { col: 4, row: 3, label: 'Menara', color: '#E11D48' }], path: [[0,0],[4,0],[4,3]], caption: '4 petak mendatar ke kanan + 3 petak tegak ke atas.' }
+        },
+        {
+          id: 'L3-Q3',
+          topic: 'Mendeskripsikan Jalur pada Sistem Berpetak',
+          format: 'single',
+          text: 'Ikuti jalur panah putus-putus dari Start (A, 2) menuju Istana (F, 5). Deskripsi jalur manakah yang benar?',
+          visual: { type: 'grid_map', cols: 6, rows: 5, markers: [{ col: 0, row: 1, label: 'Start', color: '#2563EB' }, { col: 5, row: 4, label: 'Istana', color: '#7C3AED' }], path: [[0,1],[2,1],[2,4],[5,4]], caption: 'Amati belokan jalur dari Start (A, 2) ke Istana (F, 5).' },
+          options: [
+            { label: '2 petak ke kanan, 3 petak ke atas, lalu 3 petak ke kanan', correct: true },
+            { label: '3 petak ke kanan, 3 petak ke atas, lalu 2 petak ke kanan', correct: false },
+            { label: '2 petak ke atas, 3 petak ke kanan, lalu 3 petak ke atas', correct: false },
+            { label: '2 petak ke kanan, 4 petak ke atas, lalu 3 petak ke kanan', correct: false },
+          ],
+          explanation: '(A,2)→(C,2) = 2 ke kanan; (C,2)→(C,5) = 3 ke atas; (C,5)→(F,5) = 3 ke kanan.'
+        },
+        {
+          id: 'L3-Q4',
+          topic: 'Menentukan Lokasi Akhir dari Jalur',
+          format: 'single',
+          text: 'Kiko berdiri di petak (E, 4). Jika ia berjalan 3 petak ke kiri lalu 2 petak ke bawah, di petak manakah Kiko tiba?',
+          visual: { type: 'grid_map', cols: 6, rows: 5, markers: [{ col: 4, row: 3, label: 'Kiko', color: '#2563EB' }], caption: 'Bergerak 3 petak ke kiri dari E, lalu 2 petak ke bawah dari 4.' },
+          options: [
+            { label: 'Petak (B, 2)', correct: true },
+            { label: 'Petak (B, 3)', correct: false },
+            { label: 'Petak (C, 2)', correct: false },
+            { label: 'Petak (A, 2)', correct: false },
+          ],
+          explanation: 'Dari E gerak 3 ke kiri tiba di B; dari baris 4 turun 2 tiba di baris 2 → Petak (B, 2).',
+          expVisual: { type: 'grid_map', cols: 6, rows: 5, markers: [{ col: 4, row: 3, label: 'Kiko', color: '#2563EB' }, { col: 1, row: 1, label: 'Tujuan', color: '#10B981' }], path: [[4,3],[1,3],[1,1]], caption: 'Jalur 3 ke kiri dan 2 ke bawah tiba di (B, 2).' }
+        },
+        {
+          id: 'L3-Q5',
+          topic: 'Jalur & Jarak pada Peta Pelayaran (MCMA)',
+          format: 'multi',
+          text: 'Sebuah kapal layar berada di petak (B, 2) dan akan berlayar menuju Peti Harta Karun di (D, 5) atau Mercusuar di (F, 5). Pilihlah pernyataan yang benar!',
+          visual: { type: 'grid_map', cols: 7, rows: 6, showCompass: true, markers: [{ col: 1, row: 1, label: 'Kapal', color: '#2563EB' }, { col: 3, row: 4, label: 'Harta', color: '#D97706' }, { col: 5, row: 4, label: 'Mercusuar', color: '#EF4444' }], caption: 'Utara = atas, Timur = kanan, Selatan = bawah, Barat = kiri.' },
+          options: [
+            { label: 'Untuk mencapai Peti Harta Karun dari (B, 2), jalur terpendek adalah 2 petak ke Timur dan 3 petak ke Utara.', correct: true },
+            { label: 'Jarak mendatar (horizontal) antara Peti Harta Karun (D, 5) dan Mercusuar (F, 5) adalah 2 petak.', correct: true },
+            { label: 'Jika kapal berlayar 4 petak ke Timur lalu 2 petak ke Utara dari (B, 2), kapal tiba tepat di Mercusuar (F, 5).', correct: false },
+          ],
+          explanation: 'Pernyataan 1 & 2 benar; 4 ke Timur lalu 2 ke Utara dari (B, 2) tiba di (F, 4), bukan (F, 5).'
+        }
+      ]
+    };
+
+    // =========================================================================
+    // 3. STATE APLIKASI & PENYIMPANAN LOKAL
+    // =========================================================================
+    const STORE_KEY = 'jejak_kiko_v1_state';
+    const DEFAULT_PIN = '1234';
+
+    function initialGameState() {
+      return {
+        studentName: '',
+        studentClass: '',
+        teacherPin: DEFAULT_PIN,
+        isTeacherMode: false,
+        scriptUrl: '',
+        totalCoins: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        activeLevelId: 1,
+        levelProgress: {
+          1: { unlocked: true, completed: false, stars: 0, bestLives: 3, solved: [] },
+          2: { unlocked: false, completed: false, stars: 0, bestLives: 3, solved: [] },
+          3: { unlocked: false, completed: false, stars: 0, bestLives: 3, solved: [] },
+          4: { unlocked: true, completed: false, stars: 0, bestLives: 3, solved: [] },
+        }
+      };
     }
-    function resetPos() {
-      x = 1; y = 1;
-      render();
+
+    let appState = (() => {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return initialGameState();
+        const parsed = JSON.parse(raw);
+        return { ...initialGameState(), ...parsed, levelProgress: { ...initialGameState().levelProgress, ...(parsed.levelProgress || {}) } };
+      } catch {
+        return initialGameState();
+      }
+    })();
+
+    function saveAppState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(appState)); } catch {}
     }
+
+    let currentScreen = 'TITLE';
+    let animFrameId = null;
+    let levelLives = 3;
+    let levelWrong = 0;
+    let levelCoinsEarned = 0;
+    let collectedCoinIds = new Set();
+    let activeChallengeMeta = null;
+    let timerInterval = null;
+    let timeLeft = 30;
+    let sandboxCubes = [{ gx: 1, gy: 0, gz: 1, color: '#38BDF8' }];
+    let sandboxColor = '#38BDF8';
+
+    const keys = { left: false, right: false, jump: false };
+    let jumpQueued = false;
+    let player = { x: 70, y: 310, w: 34, h: 42, vx: 0, vy: 0, onGround: false, facing: 1, walkPhase: 0, hurtTimer: 0 };
+    let cameraX = 0;
+
+    function toggleModal(id, show) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('hidden', !show);
+    }
+
+    // =========================================================================
+    // 4. HALAMAN AWAL (TITLE SCREEN)
+    // =========================================================================
+    const BASE_LEVELS = [
+      {
+        id: 1,
+        name: 'Jembatan Kubus & Balok',
+        subtitle: 'Menentukan hasil mengonstruksi dan mengurai kubus, balok, serta gabungannya',
+        theme: 'bridge',
+        mode: 'platformer',
+        worldWidth: 3200,
+        worldHeight: 460,
+        spawnX: 70,
+        spawnY: 310,
+        portalX: 3020,
+        portalY: 290,
+        platforms: [
+          { x: 0, y: 370, w: 460, h: 90, kind: 'ground' },
+          { x: 540, y: 345, w: 460, h: 28, kind: 'bridge' },
+          { x: 1085, y: 370, w: 520, h: 28, kind: 'bridge' },
+          { x: 1690, y: 340, w: 540, h: 28, kind: 'bridge' },
+          { x: 2310, y: 375, w: 520, h: 28, kind: 'bridge' },
+          { x: 2900, y: 370, w: 300, h: 90, kind: 'ground' },
+        ],
+        coins: [
+          { id: 'c1-1', x: 240, y: 310 }, { id: 'c1-2', x: 500, y: 290 }, { id: 'c1-3', x: 760, y: 285 },
+          { id: 'c1-4', x: 1260, y: 310 }, { id: 'c1-5', x: 1850, y: 280 }, { id: 'c1-6', x: 2520, y: 315 }, { id: 'c1-7', x: 2865, y: 300 },
+        ],
+        triggers: [
+          { id: 't1-1', challengeIndex: 0, x: 650, y: 265, kind: 'box' },
+          { id: 't1-2', challengeIndex: 1, x: 1175, y: 286, kind: 'gate' },
+          { id: 't1-3', challengeIndex: 2, x: 1780, y: 260, kind: 'box' },
+          { id: 't1-4', challengeIndex: 3, x: 2400, y: 291, kind: 'gate' },
+          { id: 't1-5', challengeIndex: 4, x: 2955, y: 286, kind: 'gate' },
+        ],
+        obstacles: [
+          { id: 'o1-1', x: 320, y: 370, kind: 'rock' }, { id: 'o1-2', x: 850, y: 345, kind: 'spike_rock' },
+          { id: 'o1-3', x: 1420, y: 370, kind: 'rock' }, { id: 'o1-4', x: 2040, y: 340, kind: 'spike_rock' },
+          { id: 'o1-5', x: 2660, y: 375, kind: 'rock' },
+        ],
+      },
+      {
+        id: 2,
+        name: 'Gunung Perspektif',
+        subtitle: 'Mengonstruksi bangun ruang berdasarkan representasi 2D dan sebaliknya',
+        theme: 'mountain',
+        mode: 'platformer',
+        worldWidth: 3200,
+        worldHeight: 460,
+        spawnX: 70,
+        spawnY: 310,
+        portalX: 3020,
+        portalY: 290,
+        platforms: [
+          { x: 0, y: 375, w: 470, h: 85, kind: 'ground' },
+          { x: 555, y: 340, w: 480, h: 26, kind: 'brick' },
+          { x: 1120, y: 375, w: 510, h: 26, kind: 'brick' },
+          { x: 1715, y: 335, w: 530, h: 26, kind: 'brick' },
+          { x: 2330, y: 370, w: 500, h: 26, kind: 'brick' },
+          { x: 2900, y: 375, w: 300, h: 85, kind: 'ground' },
+        ],
+        coins: [
+          { id: 'c2-1', x: 250, y: 315 }, { id: 'c2-2', x: 510, y: 285 }, { id: 'c2-3', x: 820, y: 280 },
+          { id: 'c2-4', x: 1320, y: 315 }, { id: 'c2-5', x: 1920, y: 275 }, { id: 'c2-6', x: 2560, y: 310 }, { id: 'c2-7', x: 2865, y: 300 },
+        ],
+        triggers: [
+          { id: 't2-1', challengeIndex: 0, x: 650, y: 260, kind: 'box' },
+          { id: 't2-2', challengeIndex: 1, x: 1210, y: 291, kind: 'gate' },
+          { id: 't2-3', challengeIndex: 2, x: 1805, y: 255, kind: 'box' },
+          { id: 't2-4', challengeIndex: 3, x: 2420, y: 286, kind: 'gate' },
+          { id: 't2-5', challengeIndex: 4, x: 2955, y: 291, kind: 'gate' },
+        ],
+        obstacles: [
+          { id: 'o2-1', x: 330, y: 375, kind: 'rock' }, { id: 'o2-2', x: 890, y: 340, kind: 'spike_rock' },
+          { id: 'o2-3', x: 1460, y: 375, kind: 'rock' }, { id: 'o2-4', x: 2070, y: 335, kind: 'spike_rock' },
+          { id: 'o2-5', x: 2680, y: 370, kind: 'rock' },
+        ],
+      },
+      {
+        id: 3,
+        name: 'Istana Berpetak',
+        subtitle: 'Sistem berpetak untuk lokasi, jalur, dan jarak horizontal–vertikal',
+        theme: 'castle',
+        mode: 'platformer',
+        worldWidth: 3200,
+        worldHeight: 460,
+        spawnX: 70,
+        spawnY: 310,
+        portalX: 3020,
+        portalY: 290,
+        platforms: [
+          { x: 0, y: 375, w: 470, h: 85, kind: 'ground' },
+          { x: 555, y: 345, w: 480, h: 26, kind: 'bridge' },
+          { x: 1120, y: 375, w: 510, h: 26, kind: 'brick' },
+          { x: 1715, y: 340, w: 530, h: 26, kind: 'bridge' },
+          { x: 2330, y: 370, w: 500, h: 26, kind: 'brick' },
+          { x: 2900, y: 375, w: 300, h: 85, kind: 'ground' },
+        ],
+        coins: [
+          { id: 'c3-1', x: 250, y: 315 }, { id: 'c3-2', x: 510, y: 285 }, { id: 'c3-3', x: 820, y: 285 },
+          { id: 'c3-4', x: 1320, y: 315 }, { id: 'c3-5', x: 1920, y: 280 }, { id: 'c3-6', x: 2560, y: 310 }, { id: 'c3-7', x: 2865, y: 300 },
+        ],
+        triggers: [
+          { id: 't3-1', challengeIndex: 0, x: 650, y: 265, kind: 'box' },
+          { id: 't3-2', challengeIndex: 1, x: 1210, y: 291, kind: 'gate' },
+          { id: 't3-3', challengeIndex: 2, x: 1805, y: 260, kind: 'box' },
+          { id: 't3-4', challengeIndex: 3, x: 2420, y: 286, kind: 'gate' },
+          { id: 't3-5', challengeIndex: 4, x: 2955, y: 291, kind: 'gate' },
+        ],
+        obstacles: [
+          { id: 'o3-1', x: 330, y: 375, kind: 'rock' }, { id: 'o3-2', x: 890, y: 345, kind: 'spike_rock' },
+          { id: 'o3-3', x: 1460, y: 375, kind: 'rock' }, { id: 'o3-4', x: 2070, y: 340, kind: 'spike_rock' },
+          { id: 'o3-5', x: 2680, y: 370, kind: 'rock' },
+        ],
+      },
+      {
+        id: 4,
+        name: 'Studio Kreasi 50 Kubus',
+        subtitle: 'Petualangan Bonus: bebas merancang bangunan apa saja dengan 50 kubus!',
+        theme: 'sandbox',
+        mode: 'sandbox',
+      }
+    ];
+
+    function getWorldThemeStyle(theme) {
+      if (theme === 'bridge') return { badge: 'bg-sky-500 text-white', banner: 'from-sky-300 via-sky-100 to-emerald-200', icon: '🌉' };
+      if (theme === 'mountain') return { badge: 'bg-orange-500 text-white', banner: 'from-amber-200 via-orange-100 to-emerald-200', icon: '⛰️' };
+      if (theme === 'castle') return { badge: 'bg-violet-600 text-white', banner: 'from-indigo-200 via-purple-100 to-amber-100', icon: '🏰' };
+      return { badge: 'bg-amber-400 text-slate-950 border border-slate-900', banner: 'from-emerald-200 via-teal-100 to-sky-200', icon: '🧱' };
+    }
+
+    function renderTitleScreen() {
+      stopGameLoop();
+      currentScreen = 'TITLE';
+      const mainLevels = BASE_LEVELS.filter(l => l.mode !== 'sandbox');
+      const nextLevelId = (mainLevels.find(l => appState.levelProgress[l.id]?.unlocked && !appState.levelProgress[l.id]?.completed)?.id) || 1;
+      const hasProgress = Object.values(appState.levelProgress).some(p => p.completed || (p.solved && p.solved.length > 0));
+
+      document.getElementById('root').innerHTML = `
+        <div class="min-h-screen bg-gradient-to-b from-sky-400 via-sky-200 to-emerald-200 flex flex-col justify-between p-4 sm:p-8 overflow-x-hidden">
+          <div class="max-w-6xl w-full mx-auto flex flex-col gap-6 sm:gap-8 my-auto">
+            <div class="bg-white/95 rounded-3xl card-comic p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div class="lg:col-span-7 flex flex-col gap-4">
+                <div class="flex items-center gap-2 text-sm font-bold text-sky-700">
+                  <span>🧭</span>
+                  <span>Petualangan Matematika Kelas 6 SD</span>
+                </div>
+
+                <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-slate-950 tracking-tight leading-[1.1]">
+                  JEJAK KIKO:
+                  <span class="block text-amber-500 drop-shadow-[0_2px_0_#0f172a]">POS PETAK BLOK</span>
+                </h1>
+
+                <p class="text-slate-700 text-base sm:text-lg font-medium max-w-xl leading-relaxed">
+                  Ayo bantu Kiko dan Kubi menaklukkan 3 petualangan matematika Bab 3 dan berkreasi bebas di arena bonus 50 kubus!
+                </p>
+
+                <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 sm:p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-7">
+                    <label for="studentNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">Nama Murid</label>
+                    <input id="studentNameInput" type="text" value="${escapeHtml(appState.studentName)}"
+                      oninput="appState.studentName=this.value;saveAppState();"
+                      placeholder="Masukkan nama murid..."
+                      class="w-full px-3 py-2 rounded-xl bg-white border-2 border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold text-slate-900" />
+                  </div>
+                  <div class="sm:col-span-5">
+                    <label for="studentClassInput" class="block text-xs font-extrabold text-slate-700 mb-1">Kelas</label>
+                    <input id="studentClassInput" type="text" value="${escapeHtml(appState.studentClass)}"
+                      oninput="appState.studentClass=this.value;saveAppState();"
+                      placeholder="Contoh: 6A"
+                      class="w-full px-3 py-2 rounded-xl bg-white border-2 border-slate-300 focus:border-sky-500 outline-none text-sm font-semibold text-slate-900" />
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <button type="button" onclick="startLevel(${nextLevelId})"
+                    class="flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-base sm:text-lg btn-comic cursor-pointer">
+                    <span>▶</span>
+                    <span>${hasProgress ? `Lanjutkan Level ${nextLevelId}` : 'Mulai Petualangan'}</span>
+                  </button>
+
+                  <button type="button" onclick="toggleModal('devModal', true)"
+                    class="flex items-center gap-2.5 pl-2 pr-4 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-900 font-display font-bold text-sm border-2 border-sky-300 cursor-pointer transition-colors">
+                    <img
+                      src="https://lh3.googleusercontent.com/d/133oPtHBvnpHXfbjGl3uVkiQWanYz2eai"
+                      onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 80 80%22><rect width=%2280%22 height=%2280%22 rx=%2240%22 fill=%22%230284c7%22/><text x=%2240%22 y=%2248%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2224%22 font-family=%22sans-serif%22>I</text></svg>';"
+                      alt="Intan, S.Pd"
+                      class="w-9 h-9 rounded-full object-cover border-2 border-sky-600 bg-white shrink-0"
+                    />
+                    <span>Pengembang: Intan, S.Pd</span>
+                  </button>
+
+                  <button type="button" onclick="toggleModal('goalsModal', true)"
+                    class="flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-display font-bold text-sm border-2 border-emerald-300 cursor-pointer transition-colors">
+                    <span>📘</span>
+                    <span>Tujuan Pembelajaran</span>
+                  </button>
+
+                  ${hasProgress ? `
+                    <button type="button" onclick="resetAllProgress()"
+                      class="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-display font-bold text-sm border-2 border-slate-300 cursor-pointer">
+                      Ulang dari Awal
+                    </button>
+                  ` : ''}
+                </div>
+
+                ${appState.isTeacherMode ? `
+                  <div class="bg-slate-900 text-white rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 border-2 border-slate-950">
+                    <span class="text-xs font-display font-extrabold text-amber-300">🛡️ Mode Guru Aktif</span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" onclick="openSheetsModal()" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-xs cursor-pointer">
+                        Rekap Google Sheets
+                      </button>
+                      <button type="button" onclick="openPinModal('change')" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-display font-bold text-xs cursor-pointer">
+                        Ubah PIN
+                      </button>
+                      <button type="button" onclick="appState.isTeacherMode=false;saveAppState();renderTitleScreen();" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs cursor-pointer">
+                        Sembunyikan
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-xs sm:text-sm font-semibold text-slate-600">
+                  <span>⌨️ Komputer: Panah Kiri/Kanan & Spasi</span>
+                  <span>📱 HP / Tablet: Tombol Layar Sentuh</span>
+                  <span class="text-rose-700 font-bold">⚠️ Waspada lubang & batu rintangan (3 nyawa)</span>
+                </div>
+              </div>
+
+              <div class="lg:col-span-5 bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-100 border-3 border-slate-900 rounded-2xl p-5 flex flex-col items-center justify-center min-h-[230px]">
+                <div class="flex items-end justify-center gap-4">
+                  <div class="flex flex-col items-center animate-float-slow">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-300 border-3 border-slate-900 flex items-center justify-center text-3xl shadow-[0_4px_0_#0f172a]">🧭</div>
+                    <span class="mt-2 px-2.5 py-0.5 rounded-full bg-rose-500 text-white font-display font-extrabold text-xs border border-slate-900">Kiko</span>
+                  </div>
+                  <div class="flex flex-col items-center animate-float-slow" style="animation-delay:0.5s">
+                    <div class="grid grid-cols-2 gap-1 bg-white/80 p-2 rounded-2xl border-2 border-slate-900 shadow-[0_4px_0_#0f172a]">
+                      <span class="w-6 h-6 rounded bg-sky-400 border border-slate-900"></span>
+                      <span class="w-6 h-6 rounded bg-emerald-400 border border-slate-900"></span>
+                      <span class="w-6 h-6 rounded bg-amber-400 border border-slate-900"></span>
+                      <span class="w-6 h-6 rounded bg-rose-400 border border-slate-900"></span>
+                    </div>
+                    <span class="mt-2 px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-display font-extrabold text-xs border border-slate-900">Kubi</span>
+                  </div>
+                </div>
+                <p class="mt-3 font-display font-extrabold text-sm text-slate-800">Koin Total: 🪙 ${appState.totalCoins}</p>
+              </div>
+            </div>
+
+            <div>
+              <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-950 mb-3">Pilih Dunia Petualangan</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                ${BASE_LEVELS.map(lvl => {
+                  const prog = appState.levelProgress[lvl.id] || { unlocked: lvl.id === 1, completed: false, stars: 0, bestLives: 3, solved: [] };
+                  const unlocked = Boolean(prog.unlocked);
+                  const isSandbox = lvl.mode === 'sandbox';
+                  const st = getWorldThemeStyle(lvl.theme);
+                  return `
+                    <button type="button" ${unlocked ? `onclick="startLevel(${lvl.id})"` : 'disabled'}
+                      class="text-left rounded-2xl p-4 flex flex-col justify-between gap-3 ${unlocked ? 'bg-white world-card cursor-pointer' : 'bg-slate-200/85 border-2 border-slate-400 opacity-80 cursor-not-allowed'}">
+                      <div class="space-y-2.5">
+                        <div class="h-24 rounded-xl bg-gradient-to-br ${st.banner} border-2 border-slate-900 flex items-center justify-center text-4xl">
+                          ${unlocked ? st.icon : '🔒'}
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="px-2.5 py-0.5 rounded-lg text-xs font-display font-extrabold ${unlocked ? st.badge : 'bg-slate-500 text-white'}">
+                            ${isSandbox ? 'BONUS · LEVEL 4' : `LEVEL ${lvl.id}`}
+                          </span>
+                          ${unlocked ? `<span class="text-xs font-bold text-amber-500">${'★'.repeat(prog.stars)}${'☆'.repeat(3 - prog.stars)}</span>` : '<span class="text-xs font-bold text-slate-600">Terkunci</span>'}
+                        </div>
+                        <div>
+                          <h3 class="font-display font-extrabold text-lg text-slate-900">${lvl.name}</h3>
+                          <p class="text-xs text-slate-600 mt-0.5 leading-snug">${lvl.subtitle}</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-200">
+                        <span class="text-slate-600">
+                          ${isSandbox ? (prog.completed ? 'Karya Selesai' : 'Kreasi Bebas · 50 Kubus') : (prog.completed ? `Selesai · ❤️ ${prog.bestLives}/3` : `${(prog.solved || []).length}/5 Tantangan`)}
+                        </span>
+                        ${unlocked ? `<span class="text-sky-700 font-display font-extrabold">${isSandbox ? 'Berkreasi →' : 'Mainkan →'}</span>` : ''}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs text-slate-700/80 px-1">
+              <span class="font-semibold">Jejak Kiko: Pos Petak Blok · Matematika Spasial Kelas 6 SD</span>
+              ${!appState.isTeacherMode ? `
+                <button type="button" onclick="openPinModal('unlock')" aria-label="Akses Guru" title="Akses Guru"
+                  class="p-1.5 rounded-lg text-slate-700/60 hover:text-slate-950 hover:bg-white/60 cursor-pointer">
+                  🔒
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. MODE GURU, PIN & REKAP GOOGLE SHEETS / CSV
+    // =========================================================================
+    let pinActionMode = 'unlock';
+    function openPinModal(mode) {
+      pinActionMode = mode;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinModalTitle').textContent = mode === 'change' ? 'Ubah PIN Guru' : 'Akses Mode Guru';
+      document.getElementById('pinModalDesc').textContent = mode === 'change'
+        ? 'Masukkan PIN baru minimal 4 karakter.'
+        : 'Masukkan PIN Guru (default: 1234) untuk membuka rekap nilai.';
+      toggleModal('pinModal', true);
+    }
+
+    function submitTeacherPin() {
+      const val = (document.getElementById('pinInput').value || '').trim();
+      const errEl = document.getElementById('pinError');
+      if (pinActionMode === 'change') {
+        if (val.length < 4) {
+          errEl.textContent = 'PIN minimal 4 karakter.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        appState.teacherPin = val;
+        saveAppState();
+        toggleModal('pinModal', false);
+        renderTitleScreen();
+        return;
+      }
+      if (val !== appState.teacherPin) {
+        errEl.textContent = 'PIN salah. Coba lagi.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      appState.isTeacherMode = true;
+      saveAppState();
+      toggleModal('pinModal', false);
+      if (currentScreen === 'TITLE') renderTitleScreen();
+    }
+
+    function getScorePayload() {
+      const mainIds = [1, 2, 3];
+      const completedMain = mainIds.filter(id => appState.levelProgress[id]?.completed).length;
+      const totalStars = Object.values(appState.levelProgress).reduce((acc, p) => acc + (p.stars || 0), 0);
+      const totalScore = appState.totalCoins * 10 + appState.correctCount * 50;
+      const titleEarned = completedMain >= 3 ? 'MASTER CUBE EXPLORER' : `Penjelajah Level ${Math.max(1, completedMain)}`;
+      return {
+        timestamp: new Date().toLocaleString('id-ID'),
+        studentName: appState.studentName.trim() || 'Murid Kelas 6',
+        studentClass: appState.studentClass.trim() || '6A',
+        levelsCompleted: `${completedMain}/3`,
+        totalScore,
+        totalCoins: appState.totalCoins,
+        correctCount: appState.correctCount,
+        wrongCount: appState.wrongCount,
+        totalStars,
+        titleEarned
+      };
+    }
+
+    function openSheetsModal() {
+      const p = getScorePayload();
+      document.getElementById('sheetsSummaryBox').innerHTML = `
+        <div><b>Murid:</b> ${escapeHtml(p.studentName)} (${escapeHtml(p.studentClass)})</div>
+        <div><b>Skor Total:</b> ${p.totalScore} • <b>Koin:</b> ${p.totalCoins} • <b>Bintang:</b> ⭐ ${p.totalStars}</div>
+        <div><b>Benar / Salah:</b> ${p.correctCount} / ${p.wrongCount} • <b>Gelar:</b> ${p.titleEarned}</div>
+      `;
+      document.getElementById('scriptUrlInput').value = appState.scriptUrl || '';
+      document.getElementById('sheetsStatusMsg').classList.add('hidden');
+      toggleModal('sheetsModal', true);
+    }
+
+    async function sendScoreToGoogleSheet() {
+      const url = (document.getElementById('scriptUrlInput').value || '').trim();
+      appState.scriptUrl = url;
+      saveAppState();
+      const st = document.getElementById('sheetsStatusMsg');
+      st.classList.remove('hidden');
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        st.className = 'text-xs font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-300';
+        st.textContent = 'Masukkan URL Web App Google Apps Script yang diawali https://script.google.com/ atau gunakan Unduh Rekap CSV.';
+        return;
+      }
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(getScorePayload())
+        });
+        st.className = 'text-xs font-bold px-3 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-300';
+        st.textContent = 'Permintaan pengiriman skor telah dikirim ke Google Sheets!';
+      } catch {
+        st.className = 'text-xs font-bold px-3 py-2 rounded-xl bg-rose-50 text-rose-900 border border-rose-300';
+        st.textContent = 'Gagal mengirim ke Google Sheets. Periksa koneksi internet atau unduh CSV.';
+      }
+    }
+
+    function downloadScoreCSV() {
+      const p = getScorePayload();
+      const headers = ['Waktu', 'Nama Murid', 'Kelas', 'Level Selesai', 'Total Skor', 'Koin', 'Benar', 'Salah', 'Bintang', 'Gelar'];
+      const row = [p.timestamp, p.studentName, p.studentClass, p.levelsCompleted, p.totalScore, p.totalCoins, p.correctCount, p.wrongCount, p.totalStars, p.titleEarned];
+      const csv = [headers, row].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `rekap-jejak-kiko-${(p.studentName || 'murid').toLowerCase().replace(/\s+/g, '-')}.csv`;
+      a.click();
+    }
+
+    function resetAllProgress() {
+      const fresh = initialGameState();
+      fresh.studentName = appState.studentName;
+      fresh.studentClass = appState.studentClass;
+      fresh.teacherPin = appState.teacherPin;
+      fresh.isTeacherMode = appState.isTeacherMode;
+      fresh.scriptUrl = appState.scriptUrl;
+      appState = fresh;
+      saveAppState();
+      renderTitleScreen();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 6. MESIN GAME PLATFORMER 2.5D & STUDIO KREASI 50 KUBUS
+    // =========================================================================
+    function stopGameLoop() {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startLevel(levelId, isRetry = false) {
+      stopGameLoop();
+      toggleModal('endModal', false);
+      toggleModal('challengeModal', false);
+      appState.activeLevelId = levelId;
+      saveAppState();
+
+      const lvl = BASE_LEVELS.find(l => l.id === levelId) || BASE_LEVELS[0];
+      currentScreen = 'PLAYING';
+      levelLives = 3;
+      levelWrong = 0;
+      levelCoinsEarned = 0;
+      collectedCoinIds = new Set();
+      activeChallengeMeta = null;
+
+      if (!isRetry && appState.levelProgress[levelId]?.completed && lvl.mode !== 'sandbox') {
+        appState.levelProgress[levelId].solved = [];
+        saveAppState();
+      }
+
+      if (lvl.mode === 'sandbox') {
+        renderSandboxScreen(lvl);
+        return;
+      }
+
+      player = { x: lvl.spawnX, y: lvl.spawnY, w: 34, h: 42, vx: 0, vy: 0, onGround: false, facing: 1, walkPhase: 0, hurtTimer: 0 };
+      cameraX = 0;
+      renderPlatformerLayout(lvl);
+      loopPlatformer(lvl);
+    }
+
+    function renderPlatformerLayout(lvl) {
+      const prog = appState.levelProgress[lvl.id] || { solved: [] };
+      document.getElementById('root').innerHTML = `
+        <div class="h-screen w-screen flex flex-col bg-slate-950 overflow-hidden select-none">
+          <header class="shrink-0 bg-slate-900 border-b-2 border-slate-800 px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 text-white">
+            <div class="flex items-center gap-2.5">
+              <button type="button" onclick="renderTitleScreen()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold cursor-pointer">
+                🏠 Peta
+              </button>
+              <div>
+                <div class="text-xs sm:text-sm font-display font-extrabold text-amber-400">Level ${lvl.id} · ${lvl.name}</div>
+                <div class="text-[11px] text-slate-400 hidden md:block">Sentuh semua kotak (?) & lewati gerbang, lalu capai portal finis!</div>
+              </div>
+            </div>
+
+            <div id="hudChallenges" class="flex items-center gap-1.5">
+              ${[0, 1, 2, 3, 4].map(i => {
+                const done = (prog.solved || []).includes(i);
+                return `<span id="chDot-${i}" class="w-7 h-7 rounded-lg border-2 font-display font-extrabold text-xs flex items-center justify-center ${done ? 'bg-emerald-500 border-emerald-300 text-slate-950' : 'bg-slate-800 border-slate-600 text-slate-300'}">${done ? '✓' : i + 1}</span>`;
+              }).join('')}
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div id="hudHearts" class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold">
+                ${'❤️'.repeat(levelLives)}${'🖤'.repeat(Math.max(0, 3 - levelLives))}
+              </div>
+              <div class="px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 font-display font-extrabold text-xs sm:text-sm">
+                🪙 <span id="hudCoins">${appState.totalCoins}</span>
+              </div>
+              <button type="button" onclick="toggleSoundMute()" id="muteBtn" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold cursor-pointer">
+                ${SoundFX.isMuted() ? '🔇' : '🔊'}
+              </button>
+            </div>
+          </header>
+
+          <main class="flex-1 relative min-h-0 bg-sky-900">
+            <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+            <div class="sm:hidden fixed bottom-3 inset-x-3 z-20 flex items-center justify-between pointer-events-none">
+              <div class="flex items-center gap-2 pointer-events-auto">
+                <button type="button" class="touch-btn w-14 h-14 rounded-2xl bg-white/90 border-3 border-slate-900 shadow-[0_4px_0_#0f172a] font-extrabold text-xl"
+                  onpointerdown="keys.left=true" onpointerup="keys.left=false" onpointerleave="keys.left=false" onpointercancel="keys.left=false">◀</button>
+                <button type="button" class="touch-btn w-14 h-14 rounded-2xl bg-white/90 border-3 border-slate-900 shadow-[0_4px_0_#0f172a] font-extrabold text-xl"
+                  onpointerdown="keys.right=true" onpointerup="keys.right=false" onpointerleave="keys.right=false" onpointercancel="keys.right=false">▶</button>
+              </div>
+              <button type="button" class="touch-btn pointer-events-auto px-5 h-14 rounded-2xl bg-amber-400 border-3 border-slate-900 shadow-[0_4px_0_#0f172a] font-display font-extrabold text-base text-slate-950"
+                onpointerdown="jumpQueued=true">LOMPAT</button>
+            </div>
+          </main>
+        </div>
+      `;
+    }
+
+    function toggleSoundMute() {
+      SoundFX.setMuted(!SoundFX.isMuted());
+      const btn = document.getElementById('muteBtn');
+      if (btn) btn.textContent = SoundFX.isMuted() ? '🔇' : '🔊';
+    }
+
+    function loopPlatformer(lvl) {
+      const canvas = document.getElementById('gameCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = Math.max(320, Math.floor(rect.width));
+        canvas.height = Math.max(240, Math.floor(rect.height));
+      }
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      let lastTime = performance.now();
+      function frame(now) {
+        if (currentScreen !== 'PLAYING') return;
+        const dt = Math.min(0.033, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const paused = !document.getElementById('challengeModal')?.classList.contains('hidden') || !document.getElementById('endModal')?.classList.contains('hidden');
+        if (!paused) {
+          updatePhysics(lvl, dt);
+        }
+        drawWorld(ctx, canvas.width, canvas.height, lvl, now / 1000);
+        animFrameId = requestAnimationFrame(frame);
+      }
+      animFrameId = requestAnimationFrame(frame);
+    }
+
+    function updatePhysics(lvl, dt) {
+      if (player.hurtTimer > 0) player.hurtTimer = Math.max(0, player.hurtTimer - dt);
+
+      const moveSpeed = 240;
+      if (keys.left && !keys.right) {
+        player.vx = -moveSpeed;
+        player.facing = -1;
+      } else if (keys.right && !keys.left) {
+        player.vx = moveSpeed;
+        player.facing = 1;
+      } else {
+        player.vx = 0;
+      }
+
+      if (jumpQueued) {
+        jumpQueued = false;
+        if (player.onGround) {
+          player.vy = -530;
+          player.onGround = false;
+          SoundFX.jump();
+        }
+      }
+
+      player.vy += 1280 * dt;
+      player.x = Math.max(0, Math.min(lvl.worldWidth - player.w, player.x + player.vx * dt));
+
+      const prevBottom = player.y + player.h;
+      player.y += player.vy * dt;
+      player.onGround = false;
+
+      if (player.vy >= 0) {
+        for (const p of lvl.platforms) {
+          const overlapX = player.x + player.w - 6 > p.x && player.x + 6 < p.x + p.w;
+          const nextBottom = player.y + player.h;
+          if (overlapX && prevBottom <= p.y + 12 && nextBottom >= p.y) {
+            player.y = p.y - player.h;
+            player.vy = 0;
+            player.onGround = true;
+            break;
+          }
+        }
+      }
+
+      if (Math.abs(player.vx) > 10 && player.onGround) {
+        player.walkPhase += dt * 12;
+      } else {
+        player.walkPhase = 0;
+      }
+
+      if (player.y > lvl.worldHeight + 40) {
+        loseLifeAndRespawn(lvl);
+        return;
+      }
+
+      if (player.hurtTimer <= 0) {
+        for (const obs of lvl.obstacles || []) {
+          const ox = obs.x - 14;
+          const oy = obs.y - 24;
+          if (player.x + player.w - 4 > ox && player.x + 4 < ox + 28 && player.y + player.h - 4 > oy && player.y + 4 < obs.y) {
+            loseLifeAndRespawn(lvl);
+            return;
+          }
+        }
+      }
+
+      for (const c of lvl.coins || []) {
+        if (collectedCoinIds.has(c.id)) continue;
+        const dx = (player.x + player.w / 2) - c.x;
+        const dy = (player.y + player.h / 2) - c.y;
+        if (Math.hypot(dx, dy) < 28) {
+          collectedCoinIds.add(c.id);
+          appState.totalCoins += 1;
+          levelCoinsEarned += 1;
+          saveAppState();
+          SoundFX.coin();
+          const hudCoins = document.getElementById('hudCoins');
+          if (hudCoins) hudCoins.textContent = appState.totalCoins;
+        }
+      }
+
+      const solvedList = appState.levelProgress[lvl.id]?.solved || [];
+      for (const tr of lvl.triggers || []) {
+        if (solvedList.includes(tr.challengeIndex)) continue;
+        const dx = (player.x + player.w / 2) - (tr.x + 18);
+        const dy = (player.y + player.h / 2) - (tr.y + 18);
+        if (Math.hypot(dx, dy) < 34) {
+          keys.left = false;
+          keys.right = false;
+          activeChallengeMeta = { levelId: lvl.id, challengeIndex: tr.challengeIndex };
+          openChallengeModal(lvl.id, tr.challengeIndex);
+          return;
+        }
+      }
+
+      const allSolved = solvedList.length >= 5;
+      const distPortal = Math.hypot((player.x + player.w / 2) - (lvl.portalX + 20), (player.y + player.h / 2) - (lvl.portalY + 35));
+      if (distPortal < 42) {
+        if (!allSolved) {
+          player.x = Math.min(player.x, lvl.portalX - 48);
+        } else {
+          finishLevelSuccess(lvl);
+        }
+      }
+    }
+
+    function loseLifeAndRespawn(lvl) {
+      SoundFX.hurt();
+      levelLives = Math.max(0, levelLives - 1);
+      const heartsEl = document.getElementById('hudHearts');
+      if (heartsEl) heartsEl.innerHTML = `${'❤️'.repeat(levelLives)}${'🖤'.repeat(Math.max(0, 3 - levelLives))}`;
+
+      if (levelLives <= 0) {
+        showEndModal({
+          title: 'Yah, Nyawa Kiko Habis!',
+          subtitle: `Level ${lvl.id} · ${lvl.name}`,
+          desc: 'Kiko kehilangan 3 nyawa. Ayo ulangi level ini dengan semangat baru!',
+          primaryLabel: 'Ulangi Level Ini (3 Nyawa)',
+          primaryAction: `startLevel(${lvl.id}, true)`,
+          secondaryLabel: 'Kembali ke Peta',
+          secondaryAction: 'renderTitleScreen()'
+        });
+        return;
+      }
+
+      player.x = lvl.spawnX;
+      player.y = lvl.spawnY;
+      player.vx = 0;
+      player.vy = 0;
+      player.hurtTimer = 1.1;
+      keys.left = false;
+      keys.right = false;
+    }
+
+    function drawWorld(ctx, cw, ch, lvl, t) {
+      const scale = Math.max(0.85, Math.min(1.25, ch / 460));
+      const viewW = cw / scale;
+      const viewH = ch / scale;
+      const targetCam = Math.max(0, Math.min(lvl.worldWidth - viewW, player.x + player.w / 2 - viewW * 0.35));
+      cameraX += (targetCam - cameraX) * 0.14;
+
+      ctx.save();
+      ctx.scale(scale, scale);
+
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+      if (lvl.theme === 'bridge') {
+        skyGrad.addColorStop(0, '#38BDF8');
+        skyGrad.addColorStop(1, '#BAE6FD');
+      } else if (lvl.theme === 'mountain') {
+        skyGrad.addColorStop(0, '#0284C7');
+        skyGrad.addColorStop(1, '#FDE68A');
+      } else {
+        skyGrad.addColorStop(0, '#312E81');
+        skyGrad.addColorStop(1, '#C4B5FD');
+      }
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      for (let i = 0; i < 8; i++) {
+        const ax = ((i * 420 - cameraX * 0.25) % (viewW + 300) + (viewW + 300)) % (viewW + 300) - 120;
+        const ay = 55 + (i % 3) * 28;
+        ctx.beginPath();
+        ctx.arc(ax, ay, 24, 0, Math.PI * 2);
+        ctx.arc(ax + 22, ay - 6, 28, 0, Math.PI * 2);
+        ctx.arc(ax + 46, ay, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.translate(-cameraX, 0);
+
+      for (const p of lvl.platforms) {
+        ctx.fillStyle = p.kind === 'ground' ? '#78350F' : (p.kind === 'brick' ? '#B45309' : '#92400E');
+        ctx.fillRect(p.x, p.y, p.w, p.h);
+        ctx.fillStyle = lvl.theme === 'castle' ? '#A855F7' : '#22C55E';
+        ctx.fillRect(p.x, p.y, p.w, 10);
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p.x, p.y, p.w, p.h);
+      }
+
+      for (const obs of lvl.obstacles || []) {
+        ctx.fillStyle = obs.kind === 'spike_rock' ? '#E11D48' : '#64748B';
+        ctx.beginPath();
+        ctx.moveTo(obs.x - 16, obs.y);
+        ctx.lineTo(obs.x, obs.y - 26);
+        ctx.lineTo(obs.x + 16, obs.y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      for (const c of lvl.coins || []) {
+        if (collectedCoinIds.has(c.id)) continue;
+        const bob = Math.sin(t * 4 + c.x * 0.02) * 4;
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y + bob, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.fillStyle = '#92400E';
+        ctx.font = 'bold 11px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('$', c.x, c.y + bob + 0.5);
+      }
+
+      const solvedList = appState.levelProgress[lvl.id]?.solved || [];
+      for (const tr of lvl.triggers || []) {
+        const done = solvedList.includes(tr.challengeIndex);
+        if (tr.kind === 'box') {
+          ctx.fillStyle = done ? '#94A3B8' : '#FBBF24';
+          ctx.fillRect(tr.x, tr.y, 36, 36);
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(tr.x, tr.y, 36, 36);
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '800 18px Outfit, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(done ? '✓' : '?', tr.x + 18, tr.y + 19);
+        } else {
+          ctx.fillStyle = done ? '#10B981' : '#EF4444';
+          ctx.fillRect(tr.x, tr.y, 22, 84);
+          ctx.strokeStyle = '#0F172A';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(tr.x, tr.y, 22, 84);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(done ? 'BUKA' : 'SOAL', tr.x + 11, tr.y - 10);
+        }
+      }
+
+      const allSolved = solvedList.length >= 5;
+      ctx.fillStyle = allSolved ? '#10B981' : '#475569';
+      ctx.fillRect(lvl.portalX, lvl.portalY, 44, 80);
+      ctx.strokeStyle = '#0F172A';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(lvl.portalX, lvl.portalY, 44, 80);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 12px Outfit, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(allSolved ? 'FINISH!' : `${solvedList.length}/5`, lvl.portalX + 22, lvl.portalY - 12);
+
+      if (player.hurtTimer <= 0 || Math.floor(t * 16) % 2 === 0) {
+        const legSwing = Math.sin(player.walkPhase) * 6;
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(player.x + 6, player.y + 30 + legSwing * 0.4, 8, 12);
+        ctx.fillRect(player.x + 20, player.y + 30 - legSwing * 0.4, 8, 12);
+        ctx.fillStyle = '#2563EB';
+        ctx.fillRect(player.x + 4, player.y + 16, 26, 16);
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(player.x + 4, player.y + 16, 26, 16);
+        ctx.fillStyle = '#FDE68A';
+        ctx.beginPath();
+        ctx.arc(player.x + 17, player.y + 10, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#EF4444';
+        ctx.fillRect(player.x + 6, player.y + 4, 22, 5);
+        ctx.fillStyle = '#0F172A';
+        const eyeOffset = player.facing > 0 ? 4 : -4;
+        ctx.fillRect(player.x + 16 + eyeOffset, player.y + 9, 3, 4);
+      }
+
+      ctx.restore();
+    }
+
+    function renderSandboxScreen(lvl) {
+      const colors = ['#38BDF8', '#34D399', '#FBBF24', '#FB7185', '#A78BFA'];
+      document.getElementById('root').innerHTML = `
+        <div class="min-h-screen bg-gradient-to-b from-sky-200 to-emerald-100 p-4 sm:p-6 flex flex-col gap-4">
+          <div class="max-w-4xl w-full mx-auto bg-white rounded-3xl card-comic p-4 sm:p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-400 border border-slate-900">BONUS · LEVEL 4</span>
+                <h1 class="font-display font-extrabold text-2xl text-slate-950 mt-1">${lvl.name}</h1>
+              </div>
+              <button type="button" onclick="renderTitleScreen()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-900 font-display font-bold text-sm cursor-pointer">
+                ← Kembali ke Peta
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3">
+              <div class="text-sm font-bold text-slate-800">Kubus Terpasang: <span id="sandboxCount" class="text-sky-700 font-extrabold">${sandboxCubes.length}</span> / 50</div>
+              <div class="flex flex-wrap items-center gap-2">
+                ${colors.map(c => `<button type="button" onclick="sandboxColor='${c}'" style="background:${c}" class="w-7 h-7 rounded-lg border-2 border-slate-900 cursor-pointer"></button>`).join('')}
+                <button type="button" onclick="addSandboxCube()" class="px-3 py-1.5 rounded-xl bg-sky-500 text-white font-display font-bold text-xs border-2 border-slate-900 cursor-pointer">+ Tambah Kubus</button>
+                <button type="button" onclick="removeSandboxCube()" class="px-3 py-1.5 rounded-xl bg-rose-500 text-white font-display font-bold text-xs border-2 border-slate-900 cursor-pointer">- Hapus</button>
+              </div>
+            </div>
+
+            <div id="sandboxGrid" class="grid grid-cols-5 sm:grid-cols-8 gap-2 bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 min-h-[200px]"></div>
+
+            <div class="flex justify-end">
+              <button type="button" onclick="completeSandboxLevel()" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-extrabold text-base btn-comic cursor-pointer">
+                Selesaikan Kreasi (+25 Koin & ⭐⭐⭐)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      drawSandboxGrid();
+    }
+
+    function drawSandboxGrid() {
+      const grid = document.getElementById('sandboxGrid');
+      const cnt = document.getElementById('sandboxCount');
+      if (cnt) cnt.textContent = sandboxCubes.length;
+      if (!grid) return;
+      grid.innerHTML = sandboxCubes.map((cb, idx) => `
+        <div style="background:${cb.color}" class="aspect-square rounded-xl border-2 border-slate-900 shadow-[0_3px_0_#0f172a] flex flex-col items-center justify-center text-slate-950 font-display font-extrabold text-xs">
+          <span>#${idx + 1}</span>
+          <span class="text-[10px] opacity-80">L${cb.gy + 1}</span>
+        </div>
+      `).join('');
+    }
+
+    function addSandboxCube() {
+      if (sandboxCubes.length >= 50) return;
+      const idx = sandboxCubes.length;
+      sandboxCubes.push({ gx: idx % 5, gy: Math.floor(idx / 10), gz: Math.floor((idx % 10) / 5), color: sandboxColor });
+      drawSandboxGrid();
+    }
+
+    function removeSandboxCube() {
+      if (sandboxCubes.length <= 1) return;
+      sandboxCubes.pop();
+      drawSandboxGrid();
+    }
+
+    function completeSandboxLevel() {
+      SoundFX.win();
+      const firstTime = !appState.levelProgress[4]?.completed;
+      appState.levelProgress[4] = { unlocked: true, completed: true, stars: 3, bestLives: 3, solved: [] };
+      if (firstTime) appState.totalCoins += 25;
+      saveAppState();
+      showEndModal({
+        title: 'Kreasi 50 Kubus Selesai!',
+        subtitle: 'Bonus · Studio Kreasi 50 Kubus',
+        desc: `Kamu merancang susunan dengan ${sandboxCubes.length} kubus satuan dan meraih 3 bintang!`,
+        primaryLabel: 'Kembali ke Peta Dunia',
+        primaryAction: 'renderTitleScreen()',
+        secondaryLabel: 'Rekap Nilai',
+        secondaryAction: 'openSheetsModal()'
+      });
+    }
+
+    function finishLevelSuccess(lvl) {
+      SoundFX.win();
+      const stars = levelWrong <= 1 ? 3 : (levelWrong <= 3 ? 2 : 1);
+      const prev = appState.levelProgress[lvl.id] || { unlocked: true, completed: false, stars: 0, bestLives: 3, solved: [0,1,2,3,4] };
+      appState.levelProgress[lvl.id] = {
+        ...prev,
+        unlocked: true,
+        completed: true,
+        stars: Math.max(prev.stars || 0, stars),
+        bestLives: Math.max(prev.bestLives || 0, levelLives)
+      };
+      if (lvl.id < 3 && appState.levelProgress[lvl.id + 1]) {
+        appState.levelProgress[lvl.id + 1].unlocked = true;
+      }
+      saveAppState();
+
+      const allMainDone = [1, 2, 3].every(id => appState.levelProgress[id]?.completed);
+      if (allMainDone) {
+        const p = getScorePayload();
+        showEndModal({
+          title: 'MASTER CUBE EXPLORER!',
+          subtitle: 'Semua Level Petualangan Selesai',
+          desc: `Selamat ${escapeHtml(p.studentName)}! Total Skor: ${p.totalScore} • Koin: ${p.totalCoins} • Bintang: ⭐ ${p.totalStars} • Benar: ${p.correctCount} | Salah: ${p.wrongCount}.`,
+          primaryLabel: 'Rekap / Kirim Nilai',
+          primaryAction: 'openSheetsModal()',
+          secondaryLabel: 'Main Lagi dari Awal',
+          secondaryAction: 'resetAllProgress()'
+        });
+      } else {
+        showEndModal({
+          title: `Level ${lvl.id} Selesai!`,
+          subtitle: lvl.name,
+          desc: `Bintang diraih: ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} • Sisa nyawa: ❤️ ${levelLives}/3`,
+          primaryLabel: lvl.id < 3 ? `Lanjut ke Level ${lvl.id + 1} →` : 'Kembali ke Peta',
+          primaryAction: lvl.id < 3 ? `startLevel(${lvl.id + 1})` : 'renderTitleScreen()',
+          secondaryLabel: 'Kembali ke Peta',
+          secondaryAction: 'renderTitleScreen()'
+        });
+      }
+    }
+
+    function showEndModal(cfg) {
+      const card = document.getElementById('endModalCard');
+      card.innerHTML = `
+        <p class="text-xs font-display font-extrabold uppercase text-sky-700">${cfg.subtitle}</p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-950">${cfg.title}</h2>
+        <p class="text-sm text-slate-700 font-medium leading-relaxed">${cfg.desc}</p>
+        <div class="flex flex-col gap-2.5 pt-2">
+          <button type="button" onclick="${cfg.primaryAction}" class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-base btn-comic cursor-pointer">
+            ${cfg.primaryLabel}
+          </button>
+          <button type="button" onclick="${cfg.secondaryAction}" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-display font-bold text-sm border-2 border-slate-300 cursor-pointer">
+            ${cfg.secondaryLabel}
+          </button>
+        </div>
+      `;
+      toggleModal('endModal', true);
+    }
+
+    // =========================================================================
+    // 7. MODAL TANTANGAN SOAL, VISUALISASI & TIMER 30 DETIK
+    // =========================================================================
+    let shuffledOptions = [];
+    let selectedMultiSet = new Set();
+    let tfAnswers = {};
+
+    function openChallengeModal(levelId, challengeIndex) {
+      const qList = QUESTIONS_MAP[levelId] || [];
+      const q = qList[challengeIndex];
+      if (!q) return;
+
+      activeChallengeMeta = { levelId, challengeIndex, q };
+      selectedMultiSet = new Set();
+      tfAnswers = {};
+
+      document.getElementById('chTopic').textContent = `Tantangan ${challengeIndex + 1} dari 5 · ${q.topic}`;
+      document.getElementById('chTitle').textContent = `Pos Tantangan #${challengeIndex + 1}`;
+      document.getElementById('chQuestionText').textContent = q.text;
+
+      const fbBox = document.getElementById('chFeedbackBox');
+      fbBox.classList.add('hidden');
+      fbBox.innerHTML = '';
+      document.getElementById('chActionRow').innerHTML = '';
+
+      renderVisualBox(document.getElementById('chVisualBox'), q.visual);
+
+      const optBox = document.getElementById('chOptionsBox');
+      if (q.format === 'tf') {
+        optBox.innerHTML = `
+          <div class="space-y-2">
+            ${q.statements.map((st, idx) => `
+              <div class="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <p class="text-xs sm:text-sm font-bold text-slate-800">${idx + 1}. ${escapeHtml(st.text)}</p>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" id="tf-${idx}-true" onclick="setTfChoice(${idx}, true)" class="px-3 py-1.5 rounded-lg border-2 border-slate-900 font-display font-extrabold text-xs bg-white cursor-pointer">Benar</button>
+                  <button type="button" id="tf-${idx}-false" onclick="setTfChoice(${idx}, false)" class="px-3 py-1.5 rounded-lg border-2 border-slate-900 font-display font-extrabold text-xs bg-white cursor-pointer">Salah</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        document.getElementById('chActionRow').innerHTML = `
+          <button type="button" onclick="checkTfChallenge()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-sm btn-comic cursor-pointer">
+            Kirim Jawaban
+          </button>
+        `;
+      } else if (q.format === 'multi') {
+        shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+        optBox.innerHTML = shuffledOptions.map((o, i) => `
+          <button type="button" id="multiOpt-${i}" onclick="toggleMultiChoice(${i})"
+            class="w-full text-left p-3 rounded-xl border-2 border-slate-300 hover:border-sky-500 bg-white font-semibold text-xs sm:text-sm flex items-start gap-2.5 cursor-pointer">
+            <span id="multiBox-${i}" class="w-5 h-5 rounded border-2 border-slate-900 inline-flex items-center justify-center text-xs shrink-0 mt-0.5"></span>
+            <span>${escapeHtml(o.label)}</span>
+          </button>
+        `).join('');
+        document.getElementById('chActionRow').innerHTML = `
+          <button type="button" onclick="checkMultiChallenge()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-extrabold text-sm btn-comic cursor-pointer">
+            Kirim Pilihan
+          </button>
+        `;
+      } else {
+        shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+        const letters = ['A', 'B', 'C', 'D'];
+        optBox.innerHTML = shuffledOptions.map((o, i) => `
+          <button type="button" onclick="checkSingleChoice(${i})"
+            class="w-full text-left p-3 rounded-xl border-2 border-slate-900 hover:bg-amber-50 bg-white font-bold text-xs sm:text-sm flex items-center gap-3 cursor-pointer shadow-[0_3px_0_#0f172a]">
+            <span class="w-7 h-7 rounded-lg bg-sky-100 border-2 border-slate-900 font-display font-extrabold text-xs flex items-center justify-center shrink-0">${letters[i] || (i + 1)}</span>
+            <span>${escapeHtml(o.label)}</span>
+          </button>
+        `).join('');
+      }
+
+      startChallengeTimer();
+      toggleModal('challengeModal', true);
+    }
+
+    function startChallengeTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      timeLeft = 30;
+      const valEl = document.getElementById('chTimerVal');
+      if (valEl) valEl.textContent = timeLeft;
+
+      timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        if (valEl) valEl.textContent = Math.max(0, timeLeft);
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          timeLeft = 30;
+          if (valEl) valEl.textContent = timeLeft;
+          showWrongFeedback('Waktu habis! Ayo amati kembali susunan gambarnya lalu coba lagi.');
+          startChallengeTimer();
+        }
+      }, 1000);
+    }
+
+    function setTfChoice(idx, val) {
+      tfAnswers[idx] = val;
+      const btnT = document.getElementById(`tf-${idx}-true`);
+      const btnF = document.getElementById(`tf-${idx}-false`);
+      if (btnT && btnF) {
+        btnT.className = `px-3 py-1.5 rounded-lg border-2 border-slate-900 font-display font-extrabold text-xs cursor-pointer ${val === true ? 'bg-emerald-400 text-slate-950' : 'bg-white'}`;
+        btnF.className = `px-3 py-1.5 rounded-lg border-2 border-slate-900 font-display font-extrabold text-xs cursor-pointer ${val === false ? 'bg-rose-400 text-white' : 'bg-white'}`;
+      }
+    }
+
+    function checkTfChallenge() {
+      const q = activeChallengeMeta?.q;
+      if (!q) return;
+      if (Object.keys(tfAnswers).length < q.statements.length) {
+        showWrongFeedback('Isi Benar atau Salah untuk seluruh pernyataan terlebih dahulu.');
+        return;
+      }
+      const allCorrect = q.statements.every((st, idx) => tfAnswers[idx] === st.isTrue);
+      if (allCorrect) handleChallengeSuccess(q);
+      else showWrongFeedback('Belum tepat! Ayo amati kembali susunan kubusnya.');
+    }
+
+    function toggleMultiChoice(idx) {
+      if (selectedMultiSet.has(idx)) selectedMultiSet.delete(idx);
+      else selectedMultiSet.add(idx);
+      const box = document.getElementById(`multiBox-${idx}`);
+      const btn = document.getElementById(`multiOpt-${idx}`);
+      const active = selectedMultiSet.has(idx);
+      if (box) box.textContent = active ? '✓' : '';
+      if (btn) btn.className = `w-full text-left p-3 rounded-xl border-2 font-semibold text-xs sm:text-sm flex items-start gap-2.5 cursor-pointer ${active ? 'border-sky-600 bg-sky-50' : 'border-slate-300 bg-white'}`;
+    }
+
+    function checkMultiChallenge() {
+      const q = activeChallengeMeta?.q;
+      if (!q) return;
+      const correctIndices = shuffledOptions.map((o, i) => (o.correct ? i : -1)).filter(i => i >= 0);
+      const chosen = Array.from(selectedMultiSet).sort();
+      const isMatch = chosen.length === correctIndices.length && chosen.every((v, idx) => v === correctIndices[idx]);
+      if (isMatch) handleChallengeSuccess(q);
+      else showWrongFeedback('Belum tepat! Ayo amati kembali susunan kubusnya.');
+    }
+
+    function checkSingleChoice(idx) {
+      const q = activeChallengeMeta?.q;
+      const chosen = shuffledOptions[idx];
+      if (!q || !chosen) return;
+      if (chosen.correct) handleChallengeSuccess(q);
+      else showWrongFeedback('Belum tepat! Ayo amati kembali susunan kubusnya.');
+    }
+
+    function showWrongFeedback(msg) {
+      SoundFX.wrong();
+      appState.wrongCount += 1;
+      levelWrong += 1;
+      saveAppState();
+      const fb = document.getElementById('chFeedbackBox');
+      fb.classList.remove('hidden');
+      fb.className = 'rounded-2xl p-3.5 border-2 border-rose-300 bg-rose-50 text-rose-950 text-xs sm:text-sm space-y-1.5';
+      fb.innerHTML = `<div class="font-display font-extrabold text-rose-700">${escapeHtml(msg)}</div>`;
+    }
+
+    function handleChallengeSuccess(q) {
+      if (timerInterval) clearInterval(timerInterval);
+      SoundFX.correct();
+
+      const { levelId, challengeIndex } = activeChallengeMeta;
+      const prog = appState.levelProgress[levelId];
+      const alreadySolved = (prog.solved || []).includes(challengeIndex);
+      if (!alreadySolved) {
+        prog.solved = [...(prog.solved || []), challengeIndex];
+        appState.correctCount += 1;
+        appState.totalCoins += 20;
+        levelCoinsEarned += 20;
+        saveAppState();
+      }
+
+      const hudCoins = document.getElementById('hudCoins');
+      if (hudCoins) hudCoins.textContent = appState.totalCoins;
+      const dot = document.getElementById(`chDot-${challengeIndex}`);
+      if (dot) {
+        dot.className = 'w-7 h-7 rounded-lg border-2 font-display font-extrabold text-xs flex items-center justify-center bg-emerald-500 border-emerald-300 text-slate-950';
+        dot.textContent = '✓';
+      }
+
+      const fb = document.getElementById('chFeedbackBox');
+      fb.classList.remove('hidden');
+      fb.className = 'rounded-2xl p-3.5 border-2 border-emerald-300 bg-emerald-50 text-emerald-950 text-xs sm:text-sm space-y-2';
+      fb.innerHTML = `
+        <div class="font-display font-extrabold text-emerald-800">Hebat! Kamu berhasil menemukan jawabannya! (+20 Koin)</div>
+        <p class="leading-relaxed">${escapeHtml(q.explanation)}</p>
+        <div id="chExpVisual"></div>
+      `;
+      if (q.expVisual) renderVisualBox(document.getElementById('chExpVisual'), q.expVisual);
+
+      document.getElementById('chActionRow').innerHTML = `
+        <button type="button" onclick="toggleModal('challengeModal', false)" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-display font-extrabold text-sm btn-comic cursor-pointer">
+          Lanjut Petualangan →
+        </button>
+      `;
+    }
+
+    // Render Gambar Visual Soal (Kubus Isometrik, Jaring-jaring, Peta Berpetak)
+    function renderVisualBox(container, vis) {
+      if (!container || !vis) return;
+      if (vis.type === 'voxel_stack') {
+        const layers = {};
+        (vis.voxels || []).forEach(v => {
+          layers[v.y] = (layers[v.y] || 0) + 1;
+        });
+        const sortedY = Object.keys(layers).sort((a, b) => Number(a) - Number(b));
+        container.innerHTML = `
+          <div class="w-full space-y-2">
+            <div class="flex flex-wrap justify-center gap-1.5">
+              ${(vis.voxels || []).slice(0, 28).map(v => `<span style="background:${v.color}" class="w-6 h-6 rounded-md border-2 border-slate-900 inline-flex items-center justify-center text-[10px] font-bold text-slate-950">${v.y + 1}</span>`).join('')}
+            </div>
+            <div class="text-center text-xs font-bold text-slate-700">
+              Rincian per lapisan: ${sortedY.map(y => `Lapis ${Number(y) + 1} (${layers[y]} kubus)`).join(' • ')}
+              ${vis.baseGridSize ? ` • Alas Petak ${vis.baseGridSize}×${vis.baseGridSize}` : ''}
+            </div>
+            <p class="text-center text-xs text-slate-600">${escapeHtml(vis.caption || '')}</p>
+          </div>
+        `;
+      } else if (vis.type === 'numbered_net') {
+        const layout = [
+          [null, '1', null],
+          ['2', '3', '4'],
+          [null, '5', null],
+          [null, '6', null],
+        ];
+        container.innerHTML = `
+          <div class="space-y-2 text-center">
+            <div class="inline-grid grid-cols-3 gap-1.5">
+              ${layout.flat().map(cell => cell
+                ? `<div class="w-11 h-11 rounded-lg bg-sky-200 border-2 border-slate-900 font-display font-extrabold text-base flex items-center justify-center">${cell}</div>`
+                : `<div class="w-11 h-11"></div>`).join('')}
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(vis.caption || '')}</p>
+          </div>
+        `;
+      } else if (vis.type === 'colored_cuboid_net') {
+        const rows = [
+          [null, { label: 'Biru', bg: '#2563EB', fg: 'white' }, null, null],
+          [{ label: 'Hijau', bg: '#16A34A', fg: 'white' }, { label: 'Merah', bg: '#DC2626', fg: 'white' }, { label: 'Kuning', bg: '#FACC15', fg: '#0f172a' }, { label: 'Ungu', bg: '#7C3AED', fg: 'white' }],
+          [null, { label: 'Oranye', bg: '#F97316', fg: 'white' }, null, null],
+        ];
+        container.innerHTML = `
+          <div class="space-y-2 text-center">
+            <div class="inline-grid grid-cols-4 gap-1.5">
+              ${rows.flat().map(c => c
+                ? `<div style="background:${c.bg};color:${c.fg}" class="w-16 h-11 rounded-lg border-2 border-slate-900 font-display font-extrabold text-xs flex items-center justify-center">${c.label}</div>`
+                : `<div class="w-16 h-11"></div>`).join('')}
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(vis.caption || '')}</p>
+          </div>
+        `;
+      } else if (vis.type === 'separate_cubes') {
+        container.innerHTML = `
+          <div class="space-y-2 text-center">
+            <div class="flex items-center justify-center gap-3">
+              ${Array.from({ length: vis.count || 4 }, (_, i) => `<div class="w-11 h-11 rounded-xl bg-amber-600 border-2 border-slate-900 text-white font-display font-extrabold text-xs flex items-center justify-center shadow-[0_3px_0_#0f172a]">#${i + 1}</div>`).join('')}
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(vis.caption || '')}</p>
+          </div>
+        `;
+      } else if (vis.type === 'symbol_net') {
+        const rows = [
+          [null, '○', null],
+          ['△', '☆', '□'],
+          [null, '◇', null],
+          [null, '♡', null],
+        ];
+        container.innerHTML = `
+          <div class="space-y-2 text-center">
+            <div class="inline-grid grid-cols-3 gap-1.5">
+              ${rows.flat().map(sym => sym
+                ? `<div class="w-11 h-11 rounded-lg bg-amber-200 border-2 border-slate-900 font-bold text-lg flex items-center justify-center">${sym}</div>`
+                : `<div class="w-11 h-11"></div>`).join('')}
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(vis.caption || '')}</p>
+          </div>
+        `;
+      } else if (vis.type === 'three_views_summary') {
+        container.innerHTML = `
+          <div class="grid grid-cols-3 gap-2 w-full text-center text-xs">
+            <div class="bg-white border-2 border-slate-900 rounded-xl p-2">
+              <div class="font-display font-extrabold text-rose-700">Tampak Depan</div>
+              <div class="mt-1 font-bold">Kiri: 3 • Kanan: 1</div>
+            </div>
+            <div class="bg-white border-2 border-slate-900 rounded-xl p-2">
+              <div class="font-display font-extrabold text-sky-700">Tampak Samping</div>
+              <div class="mt-1 font-bold">Tinggi: 2</div>
+            </div>
+            <div class="bg-white border-2 border-slate-900 rounded-xl p-2">
+              <div class="font-display font-extrabold text-emerald-700">Tampak Atas</div>
+              <div class="mt-1 font-bold">Alas: 2 × 1</div>
+            </div>
+          </div>
+        `;
+      } else if (vis.type === 'grid_map') {
+        const cols = vis.cols || 6;
+        const rows = vis.rows || 5;
+        const colLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.slice(0, cols).split('');
+        let cellsHtml = '';
+        for (let r = rows; r >= 1; r--) {
+          const rowIndex = r - 1;
+          cellsHtml += `<div class="w-6 h-7 flex items-center justify-center font-mono font-bold text-xs text-slate-700">${r}</div>`;
+          for (let c = 0; c < cols; c++) {
+            const marker = (vis.markers || []).find(m => m.col === c && m.row === rowIndex);
+            cellsHtml += `
+              <div style="${marker ? `background:${marker.color};color:white` : 'background:white'}"
+                class="w-9 h-7 sm:w-10 sm:h-8 border border-slate-400 rounded flex items-center justify-center text-[10px] font-extrabold truncate px-0.5">
+                ${marker ? escapeHtml(marker.label) : ''}
+              </div>
+            `;
+          }
+        }
+        cellsHtml += `<div class="w-6 h-6"></div>` + colLetters.map(ch => `<div class="w-9 h-6 sm:w-10 flex items-center justify-center font-mono font-bold text-xs text-slate-700">${ch}</div>`).join('');
+
+        container.innerHTML = `
+          <div class="space-y-2 text-center">
+            ${vis.showCompass ? '<div class="text-[11px] font-extrabold text-sky-900">🧭 U (Atas) • T (Kanan) • S (Bawah) • B (Kiri)</div>' : ''}
+            <div style="grid-template-columns: auto repeat(${cols}, minmax(0, 1fr))" class="inline-grid gap-0.5 bg-slate-200 p-2 rounded-xl border-2 border-slate-900">
+              ${cellsHtml}
+            </div>
+            <p class="text-xs text-slate-600">${escapeHtml(vis.caption || '')}</p>
+          </div>
+        `;
+      }
+    }
+
+    // Keyboard listeners
+    window.addEventListener('keydown', (e) => {
+      if (currentScreen !== 'PLAYING') return;
+      if (!document.getElementById('challengeModal')?.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+      if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        e.preventDefault();
+        jumpQueued = true;
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+
+    // Jalankan halaman awal saat dimuat
+    renderTitleScreen();
   </script>
 </body>
 </html>
